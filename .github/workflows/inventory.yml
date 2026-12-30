@@ -1,0 +1,25 @@
+name: Inventory public game assets
+on: push
+permissions: {}
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Inventory
+        run: |
+          python3 - <<'PY'
+          import urllib.request as req,re,os,urllib.parse as url
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as out:
+           for host in ['ftw','ftw2']:
+            base='https://'+host+'.se365edu.com/'
+            html=req.urlopen(base).read().decode()
+            links=re.findall(r'''(?:src|href)=["']([^"']+)''',html)
+            print(host,len(html),[x[:100] for x in links][:25],file=out)
+            for x in ['']+links:
+             if x and not re.search(r'\.(js|css)(\?|$)',x):continue
+             u=url.urljoin(base,x)
+             if not u.startswith(base):continue
+             s=req.urlopen(u).read().decode() if x else html
+             paths=re.findall(r'''[^\s"'<>()]{1,140}\.(?:png|jpg|webp|mp3|svg|woff2?|json|js|wav|gif|html|jpeg)''',s)
+             print('\n\n',x[:90],len(s),len(paths),str(paths[:4]+paths[-2:])[:350],re.findall(r'.{0,25}(?:fetch\(|localStorage|assets/|images/|\.webp|\.png).{0,48}',s)[:5],file=out)
+          PY
