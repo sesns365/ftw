@@ -1,25 +1,65 @@
-name: Inventory public game assets
-on: push
-permissions: {}
+name: Import both semesters once
+on: workflow_dispatch
+permissions:
+  contents: write
 jobs:
-  inspect:
+  import:
+    if: github.ref == 'refs/heads/main' && github.repository == 'sesns365/ftw'
     runs-on: ubuntu-latest
+    timeout-minutes: 35
     steps:
-      - name: Inventory
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Copy static teaching files to new semester folders
         run: |
           python3 - <<'PY'
-          import urllib.request as req,re,os,urllib.parse as url
-          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as out:
-           for host in ['ftw','ftw2']:
-            base='https://'+host+'.se365edu.com/'
-            html=req.urlopen(base).read().decode()
-            links=re.findall(r'''(?:src|href)=["']([^"']+)''',html)
-            print(host,len(html),[x[:100] for x in links][:25],file=out)
-            for x in ['']+links:
-             if x and not re.search(r'\.(js|css)(\?|$)',x):continue
-             u=url.urljoin(base,x)
-             if not u.startswith(base):continue
-             s=req.urlopen(u).read().decode() if x else html
-             paths=re.findall(r'''[^\s"'<>()]{1,140}\.(?:png|jpg|webp|mp3|svg|woff2?|json|js|wav|gif|html|jpeg)''',s)
-             print('\n\n',x[:90],len(s),len(paths),str(paths[:4]+paths[-2:])[:350],re.findall(r'.{0,25}(?:fetch\(|localStorage|assets/|images/|\.webp|\.png).{0,48}',s)[:5],file=out)
+          import requests,re,time,threading,concurrent.futures as cf,os,hashlib
+          from pathlib import Path
+          local=threading.local()
+          def read(url):
+              if not hasattr(local,'s'):local.s=requests.Session()
+              for k in range(6):
+                  try:
+                      r=local.s.get(url,allow_redirects=False,timeout=35)
+                      if r.status_code==200:return r.content
+                  except requests.RequestException:pass
+                  time.sleep(2**k)
+              raise ValueError(url)
+          for host,folder,prefix,count in [('ftw','upper','images',2665),('ftw2','lower','images115',2818)]:
+              root='https://'+host+'.se365edu.com/'
+              base=Path(folder)
+              base.mkdir()
+              html=read(root).decode('utf-8-sig')
+              html=re.sub(r'<script[^>]*>(?:(?!</script>).)*?/cdn-cgi/challenge-platform/(?:(?!</script>).)*?</script>','',html,flags=re.S)
+              assert '詞語尋寶趣' in html and 'cdn-cgi' not in html
+              paths=set(re.findall(r'(?:images115|images)/[0-9]+\.webp',html))
+              assert paths=={f'{prefix}/{i:04}.webp' for i in range(1,count+1)},len(paths)
+              paths.update(re.findall(r'assets/[a-zA-Z0-9_.-]+\.(?:ttf|woff2?|png|webp|svg|jpg|mp3)',html))
+              assert 'assets/se365-logo.png' in paths and len(paths)>=count+5
+              for sub in ['assets',prefix]:(base/sub).mkdir()
+              print(folder,sorted(p for p in paths if p.startswith('assets')),flush=True)
+              print('extra references',set(re.findall(r'https?://[\w.-]+',html)),flush=True)
+              def copy(p):
+                  data=read(root+p)
+                  if p.endswith('.webp'):assert data[:4]==b'RIFF' and data[8:12]==b'WEBP',p
+                  elif p.endswith('.png'):assert data[1:4]==b'PNG',p
+                  elif p.endswith('.ttf'):assert data[:4] in (b'\0\1\0\0',b'OTTO',b'ttcf'),p
+                  else:assert not data.lstrip().startswith(b'<html')
+                  (base/p).write_bytes(data)
+              with cf.ThreadPoolExecutor(10) as pool:
+                  for i,_ in enumerate(pool.map(copy,sorted(paths)),1):
+                      if i%500==0:print(folder,i,flush=True)
+              (base/'index.html').write_text(html)
+              with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:print(folder,len(paths),sum((base/p).stat().st_size for p in paths),file=f)
           PY
+      - name: Save only new folders on separate review branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add -- upper/ lower/
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -q -m '匯入兩學期遊戲、完整題庫、圖卡與字型'
+          gh auth setup-git
+          git push origin HEAD:refs/heads/ftw-semesters-review
