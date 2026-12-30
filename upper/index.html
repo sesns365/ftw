@@ -1,0 +1,2407 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#425fd1">
+  <title>詞語尋寶趣</title>
+  <style>
+    @font-face {
+      font-family: "Treasure Iansui Bpmf";
+      src: url("assets/BpmfIansui-Regular.ttf") format("truetype");
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: "Treasure Zihi Bpmf";
+      src: url("assets/BpmfZihiSans-Regular.ttf") format("truetype");
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Treasure Iansui";
+      src: url("assets/Iansui-Regular.ttf") format("truetype");
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: "Treasure EduKai";
+      src: url("assets/edukai-5.1_20251208.ttf") format("truetype");
+      font-display: swap;
+    }
+
+    :root {
+      --ink: #24324a;
+      --muted: #617089;
+      --paper: #ffffff;
+      --cream: #eaf6ff;
+      --purple: #526ce3;
+      --purple-dark: #3048a1;
+      --purple-soft: #edf0ff;
+      --orange: #ff9f2f;
+      --orange-soft: #fff1cf;
+      --green: #1b9871;
+      --line: #cfe0ef;
+      --shadow: 0 18px 42px rgba(47, 76, 145, 0.15);
+      --target-color: #ffffff;
+      --target-opacity: 0.82;
+      --target-size: 1.35rem;
+      --preview-size: 1.4rem;
+      --general-font: "Treasure Iansui", "DFKai-SB", "BiauKai", serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      min-height: 100%;
+      background: var(--cream);
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 10% 8%, rgba(255, 190, 74, 0.25), transparent 24rem),
+        radial-gradient(circle at 92% 20%, rgba(95, 118, 235, 0.18), transparent 29rem),
+        radial-gradient(circle, rgba(76, 117, 202, 0.12) 1.5px, transparent 1.5px),
+        linear-gradient(180deg, #f4fbff 0%, #eaf6ff 100%);
+      background-size: auto, auto, 26px 26px, auto;
+      font-family: var(--general-font);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button {
+      color: inherit;
+    }
+
+    button:focus-visible,
+    input:focus-visible {
+      outline: 4px solid rgba(239, 141, 60, 0.42);
+      outline-offset: 3px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .app-shell {
+      width: min(1180px, calc(100% - 28px));
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: max(14px, env(safe-area-inset-top)) 0 max(24px, env(safe-area-inset-bottom));
+    }
+
+    .topbar {
+      position: sticky;
+      top: 10px;
+      z-index: 80;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      min-height: 64px;
+      padding: 10px 12px 10px 18px;
+      border: 1px solid rgba(227, 220, 204, 0.86);
+      border-radius: 22px;
+      background: rgba(255, 253, 248, 0.91);
+      box-shadow: 0 10px 28px rgba(54, 39, 84, 0.09);
+      backdrop-filter: blur(14px);
+    }
+
+    .brand-button {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 5px;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .brand-mark {
+      display: block;
+      width: 64px;
+      height: 44px;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+      overflow: hidden;
+    }
+
+    .brand-mark img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .brand-copy strong,
+    .brand-copy span {
+      display: block;
+    }
+
+    .brand-copy strong {
+      font-size: 1rem;
+      letter-spacing: 0.07em;
+    }
+
+    .brand-copy span {
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: 0.72rem;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ghost-button,
+    .solid-button {
+      min-height: 43px;
+      padding: 8px 16px;
+      border-radius: 14px;
+      cursor: pointer;
+      font-weight: 800;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+
+    .ghost-button {
+      border: 1px solid var(--line);
+      background: #fff;
+    }
+
+    .ghost-button:hover {
+      background: var(--purple-soft);
+    }
+
+    .solid-button {
+      border: 0;
+      color: #fff;
+      background: var(--purple);
+      box-shadow: 0 8px 18px rgba(91, 67, 166, 0.24);
+    }
+
+    .solid-button:hover {
+      background: var(--purple-dark);
+      transform: translateY(-1px);
+    }
+
+    .ghost-button:active,
+    .solid-button:active {
+      transform: translateY(1px);
+    }
+
+    main {
+      padding-top: 20px;
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: clamp(28px, 6vw, 64px);
+      border: 1px solid rgba(227, 220, 204, 0.9);
+      border-radius: 34px;
+      background:
+        linear-gradient(115deg, rgba(255, 255, 255, 0.97), rgba(250, 245, 255, 0.94)),
+        var(--paper);
+      box-shadow: var(--shadow);
+    }
+
+    .hero::before,
+    .hero::after {
+      position: absolute;
+      content: "";
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    .hero::before {
+      width: 260px;
+      height: 260px;
+      top: -150px;
+      right: -75px;
+      border: 45px solid rgba(239, 141, 60, 0.13);
+    }
+
+    .hero::after {
+      width: 120px;
+      height: 120px;
+      right: 17%;
+      bottom: -70px;
+      background: rgba(91, 67, 166, 0.08);
+    }
+
+    .eyebrow {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 14px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      color: var(--purple-dark);
+      background: var(--purple-soft);
+      font-size: 0.82rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+    }
+
+    .eyebrow::before {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--orange);
+      content: "";
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin-top: 0;
+    }
+
+    .hero h1 {
+      position: relative;
+      z-index: 1;
+      max-width: 770px;
+      margin-bottom: 14px;
+      color: var(--purple-dark);
+      font-size: clamp(2.25rem, 7vw, 5.2rem);
+      line-height: 1.04;
+      letter-spacing: 0.03em;
+    }
+
+    .hero-copy {
+      position: relative;
+      z-index: 1;
+      max-width: 720px;
+      margin-bottom: 23px;
+      color: var(--muted);
+      font-size: clamp(1rem, 2.4vw, 1.2rem);
+      line-height: 1.8;
+    }
+
+    .summary-strip {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .summary-chip {
+      padding: 8px 13px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .summary-chip strong {
+      color: var(--ink);
+    }
+
+    .selection-panel {
+      margin-top: 20px;
+      padding: clamp(19px, 4vw, 30px);
+      border: 1px solid rgba(227, 220, 204, 0.92);
+      border-radius: 28px;
+      background: rgba(255, 253, 248, 0.92);
+      box-shadow: 0 12px 32px rgba(54, 39, 84, 0.08);
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .section-heading h2,
+    .section-heading p {
+      margin-bottom: 0;
+    }
+
+    .section-heading h2 {
+      font-size: clamp(1.3rem, 3vw, 1.85rem);
+    }
+
+    .section-heading p {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .control-label {
+      margin: 18px 0 9px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+    }
+
+    .segmented {
+      display: grid;
+      gap: 9px;
+    }
+
+    .publisher-tabs {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .grade-tabs {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+    .tab-button {
+      min-height: 50px;
+      padding: 9px 10px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: #fff;
+      cursor: pointer;
+      font-weight: 900;
+      transition: all 0.18s ease;
+    }
+
+    .tab-button:hover {
+      border-color: #cfc4ed;
+      background: #faf8ff;
+    }
+
+    .tab-button.active {
+      border-color: var(--purple);
+      color: #fff;
+      background: var(--purple);
+      box-shadow: 0 8px 18px rgba(91, 67, 166, 0.22);
+    }
+
+    .lesson-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .lesson-card {
+      display: grid;
+      grid-template-columns: 52px minmax(0, 1fr);
+      align-items: center;
+      gap: 14px;
+      min-height: 96px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #fff;
+      box-shadow: 0 8px 21px rgba(54, 39, 84, 0.07);
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .lesson-card:hover {
+      border-color: #bcaedf;
+      box-shadow: 0 13px 26px rgba(54, 39, 84, 0.12);
+      transform: translateY(-2px);
+    }
+
+    .lesson-number-plain {
+      position: static;
+      display: grid;
+      width: 52px;
+      height: 52px;
+      place-items: center;
+      border-radius: 16px;
+      color: #fff;
+      background: var(--purple);
+      font-size: 0.92rem;
+      font-weight: 900;
+    }
+
+    .lesson-card-copy {
+      min-width: 0;
+    }
+
+    .lesson-card-copy h3 {
+      margin-bottom: 7px;
+      font-size: 1rem;
+      line-height: 1.45;
+    }
+
+    .lesson-card-copy p {
+      margin-bottom: 0;
+      color: var(--muted);
+      font-size: 0.78rem;
+      line-height: 1.55;
+    }
+
+    .word-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 220px));
+      justify-content: center;
+      gap: 16px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .word-card {
+      position: relative;
+      isolation: isolate;
+      width: 100%;
+      max-width: 220px;
+      aspect-ratio: 1 / 1;
+      padding: 0;
+      border: 4px solid #4d7cf3;
+      border-radius: 22px;
+      background: #fff;
+      box-shadow: 0 11px 25px rgba(49, 85, 177, 0.15);
+    }
+
+    .word-card:hover {
+      border-color: #2f64ed;
+    }
+
+    .word-image {
+      position: relative;
+      display: block;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      border-radius: 17px;
+      background: #eee9e0;
+    }
+
+    .word-image::after {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: linear-gradient(
+        180deg,
+        transparent 45%,
+        rgba(18, 26, 47, 0.18) 62%,
+        rgba(18, 26, 47, 0.82) 100%
+      );
+      content: "";
+      pointer-events: none;
+    }
+
+    .word-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.28s ease;
+    }
+
+    .word-card:hover img {
+      transform: scale(1.035);
+    }
+
+    .word-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 18px 10px 16px;
+      pointer-events: none;
+    }
+
+    .word-overlay strong {
+      max-width: calc(100% - 16px);
+      padding: 6px 12px;
+      overflow-wrap: anywhere;
+      border: 2px solid #b9cdfd;
+      border-radius: 999px;
+      color: #3569e8;
+      background: rgba(255, 255, 255, 0.96);
+      box-shadow: 0 8px 20px rgba(30, 56, 118, 0.2);
+      font-size: clamp(1.05rem, 2vw, 1.45rem);
+      font-weight: 900;
+      line-height: 1.25;
+      text-align: center;
+    }
+
+    .word-overlay span {
+      margin-top: 10px;
+      color: #fff;
+      font-size: 0.85rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      text-shadow: 0 2px 7px rgba(0, 0, 0, 0.9);
+    }
+
+    body.bpmf-font-active .word-overlay strong,
+    body.bpmf-font-active .target-display,
+    body.bpmf-font-active .word-target {
+      font-family: var(--low-grade-font), var(--general-font);
+      font-weight: 400;
+    }
+
+    .setting-preview.bpmf-font-active span {
+      font-family: var(--low-grade-font), var(--general-font);
+      font-weight: 400;
+    }
+
+    body.bpmf-font-active .word-target,
+    .setting-preview.bpmf-font-active span {
+      text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.75) !important;
+    }
+
+    .font-select {
+      width: 100%;
+      min-height: 48px;
+      padding: 9px 12px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      color: var(--ink);
+      background: #fff;
+      font-weight: 800;
+    }
+
+    .done-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 5;
+      display: none;
+      padding: 7px 11px;
+      border-radius: 999px;
+      color: #fff;
+      background: rgba(32, 133, 111, 0.94);
+      font-size: 0.76rem;
+      font-weight: 900;
+      pointer-events: none;
+      backdrop-filter: blur(5px);
+    }
+
+    .word-card.done .done-badge {
+      display: block !important;
+      visibility: visible;
+      opacity: 1;
+      transform: none;
+    }
+
+    .game-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(260px, 330px);
+      align-items: start;
+      gap: 18px;
+    }
+
+    .game-main,
+    .game-side {
+      border: 1px solid var(--line);
+      border-radius: 27px;
+      background: rgba(255, 253, 248, 0.94);
+      box-shadow: var(--shadow);
+    }
+
+    .game-main {
+      padding: clamp(12px, 3vw, 22px);
+    }
+
+    .game-side {
+      position: sticky;
+      top: 96px;
+      padding: 22px;
+    }
+
+    .game-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .game-title-row p,
+    .game-title-row h2 {
+      margin-bottom: 0;
+    }
+
+    .game-kicker {
+      color: var(--purple);
+      font-size: 0.78rem;
+      font-weight: 900;
+      letter-spacing: 0.07em;
+    }
+
+    .game-title-row h2 {
+      margin-top: 5px;
+      font-size: clamp(1.2rem, 3.5vw, 1.75rem);
+    }
+
+    .score-pill {
+      flex: 0 0 auto;
+      padding: 9px 13px;
+      border-radius: 14px;
+      color: var(--purple-dark);
+      background: var(--purple-soft);
+      font-weight: 900;
+    }
+
+    .game-board {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border: 5px solid #fff;
+      border-radius: 24px;
+      background-color: #e9e4dc;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-size: contain;
+      box-shadow:
+        inset 0 0 0 1px rgba(68, 49, 124, 0.09),
+        0 12px 26px rgba(54, 39, 84, 0.12);
+      isolation: isolate;
+      touch-action: manipulation;
+    }
+
+    .game-board::after {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.015), rgba(0, 0, 0, 0.045));
+      content: "";
+      pointer-events: none;
+    }
+
+    .board-loading {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      display: grid;
+      place-items: center;
+      color: var(--purple-dark);
+      background: rgba(255, 253, 248, 0.93);
+      font-weight: 900;
+      transition: opacity 0.2s ease;
+    }
+
+    .word-target {
+      --random-scale: 1;
+      position: absolute;
+      z-index: 5;
+      display: grid;
+      min-width: 44px;
+      min-height: 44px;
+      padding: 4px 8px;
+      place-items: center;
+      border: 0;
+      border-radius: 10px;
+      color: var(--target-color);
+      background: transparent;
+      opacity: var(--target-opacity);
+      cursor: pointer;
+      font-size: var(--target-size);
+      font-weight: 900;
+      line-height: 1.05;
+      text-align: center;
+      text-shadow:
+        1.5px 1.5px 0 rgba(0, 0, 0, 0.88),
+        -1.5px -1.5px 0 rgba(0, 0, 0, 0.88),
+        1.5px -1.5px 0 rgba(0, 0, 0, 0.88),
+        -1.5px 1.5px 0 rgba(0, 0, 0, 0.88);
+      transform: translate(-50%, -50%) rotate(var(--rotation)) scale(var(--random-scale));
+      transition: filter 0.14s ease, opacity 0.14s ease;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .game-board.text-simple .word-target {
+      text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.75);
+    }
+
+    .word-target:hover {
+      filter: brightness(1.2);
+    }
+
+    .word-target.found {
+      z-index: 20;
+      color: #ffb028 !important;
+      background: rgba(255, 255, 255, 0.86);
+      opacity: 1;
+      pointer-events: none;
+      text-shadow: none !important;
+      animation: found-pop 0.5s ease both;
+    }
+
+    @keyframes found-pop {
+      0% {
+        transform: translate(-50%, -50%) rotate(var(--rotation)) scale(1);
+      }
+      48% {
+        transform: translate(-50%, -50%) rotate(0) scale(1.45);
+      }
+      100% {
+        transform: translate(-50%, -50%) rotate(0) scale(1.15);
+      }
+    }
+
+    .game-side h3 {
+      margin-bottom: 6px;
+      font-size: 1.05rem;
+    }
+
+    .target-display {
+      margin-bottom: 16px;
+      padding: 18px 14px;
+      border: 2px dashed #d5c7f3;
+      border-radius: 18px;
+      color: var(--purple-dark);
+      background: #faf8ff;
+      text-align: center;
+      font-size: clamp(1.7rem, 5vw, 2.55rem);
+      font-weight: 900;
+      line-height: 1.25;
+      word-break: break-all;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-bottom: 14px;
+    }
+
+    .stat-card {
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: #fff;
+    }
+
+    .stat-card span,
+    .stat-card strong {
+      display: block;
+    }
+
+    .stat-card span {
+      color: var(--muted);
+      font-size: 0.73rem;
+      font-weight: 800;
+    }
+
+    .stat-card strong {
+      margin-top: 5px;
+      font-size: 1.18rem;
+    }
+
+    .game-tip {
+      margin-bottom: 15px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      line-height: 1.7;
+    }
+
+    .side-actions {
+      display: grid;
+      gap: 8px;
+    }
+
+    .side-actions .ghost-button,
+    .side-actions .solid-button {
+      width: 100%;
+    }
+
+    .site-footer {
+      padding: 16px 12px 4px;
+      color: var(--muted);
+      font-size: 0.78rem;
+      line-height: 1.6;
+      text-align: center;
+    }
+
+    .site-footer p {
+      margin: 0;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      display: grid;
+      padding: 18px;
+      place-items: center;
+      background: rgba(34, 26, 49, 0.58);
+      backdrop-filter: blur(7px);
+    }
+
+    .modal-card {
+      width: min(560px, 100%);
+      max-height: min(820px, calc(100vh - 36px));
+      overflow: auto;
+      border: 1px solid rgba(255, 255, 255, 0.64);
+      border-radius: 28px;
+      background: var(--paper);
+      box-shadow: 0 25px 70px rgba(28, 19, 43, 0.3);
+    }
+
+    .modal-head {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 253, 248, 0.95);
+      backdrop-filter: blur(10px);
+    }
+
+    .modal-head h2 {
+      margin-bottom: 0;
+      font-size: 1.35rem;
+    }
+
+    .icon-button {
+      display: grid;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #fff;
+      cursor: pointer;
+      font-size: 1.3rem;
+      font-weight: 900;
+    }
+
+    .modal-body {
+      padding: 20px;
+    }
+
+    .setting-group {
+      margin-bottom: 22px;
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 9px;
+    }
+
+    .setting-row label,
+    .setting-row strong {
+      font-weight: 900;
+    }
+
+    .range-value {
+      min-width: 66px;
+      padding: 5px 8px;
+      border-radius: 9px;
+      color: var(--purple-dark);
+      background: var(--purple-soft);
+      text-align: center;
+      font-size: 0.82rem;
+      font-weight: 900;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--purple);
+    }
+
+    .setting-help {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 0.76rem;
+      line-height: 1.6;
+    }
+
+    .color-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .color-choice {
+      width: 42px;
+      height: 42px;
+      border: 3px solid #fff;
+      border-radius: 50%;
+      background: var(--choice-color);
+      box-shadow: 0 0 0 1px var(--line);
+      cursor: pointer;
+    }
+
+    .color-choice.selected {
+      box-shadow: 0 0 0 3px var(--purple);
+      transform: scale(1.05);
+    }
+
+    .style-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+
+    .radio-card,
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 11px 12px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: #fff;
+      cursor: pointer;
+      font-weight: 800;
+    }
+
+    .check-row {
+      justify-content: space-between;
+    }
+
+    .setting-preview {
+      display: grid;
+      min-height: 112px;
+      margin-bottom: 20px;
+      place-items: center;
+      border-radius: 18px;
+      color: #fff;
+      background:
+        linear-gradient(rgba(20, 36, 46, 0.13), rgba(20, 36, 46, 0.2)),
+        linear-gradient(135deg, #9bc9c1, #7365a8 57%, #e9a36d);
+      font-size: var(--preview-size);
+      font-weight: 900;
+    }
+
+    .setting-preview span {
+      color: var(--target-color);
+      opacity: var(--target-opacity);
+      text-shadow:
+        1.5px 1.5px 0 rgba(0, 0, 0, 0.88),
+        -1.5px -1.5px 0 rgba(0, 0, 0, 0.88),
+        1.5px -1.5px 0 rgba(0, 0, 0, 0.88),
+        -1.5px 1.5px 0 rgba(0, 0, 0, 0.88);
+    }
+
+    .setting-preview.text-simple span {
+      text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.75);
+    }
+
+    .lesson-status-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 9px;
+      margin-left: auto;
+    }
+
+    .progress-note {
+      padding: 9px 13px;
+      border: 2px solid #cfdcf2;
+      border-radius: 14px;
+      color: #40577e;
+      background: #f7fbff;
+      font-weight: 900;
+    }
+
+    .progress-note.complete {
+      border-color: #16876c;
+      color: #fff;
+      background: linear-gradient(135deg, #2ab887, #16876c);
+      box-shadow: 0 5px 0 rgba(22, 135, 108, 0.18);
+    }
+
+    .lesson-reset-button {
+      min-height: 42px;
+      padding: 8px 13px;
+      border: 1px solid #d86a78;
+      border-radius: 13px;
+      color: #a72d3d;
+      background: #fff;
+      cursor: pointer;
+      font-weight: 900;
+    }
+
+    .lesson-reset-button:hover {
+      color: #fff;
+      background: #b53a49;
+    }
+
+    .lesson-card.complete .lesson-card-copy p {
+      color: #16876c;
+      font-weight: 900;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .win-card {
+      width: min(430px, 100%);
+      padding: 30px;
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      border-radius: 30px;
+      background: var(--paper);
+      box-shadow: 0 25px 70px rgba(28, 19, 43, 0.34);
+      text-align: center;
+    }
+
+    .win-mark {
+      display: grid;
+      width: 78px;
+      height: 78px;
+      margin: 0 auto 18px;
+      place-items: center;
+      border-radius: 24px;
+      color: #fff;
+      background: linear-gradient(135deg, var(--orange), #f2b644);
+      box-shadow: 0 12px 24px rgba(239, 141, 60, 0.27);
+      font-size: 2.2rem;
+      font-weight: 900;
+    }
+
+    .win-card h2 {
+      margin-bottom: 8px;
+      font-size: 2rem;
+    }
+
+    .win-card p {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .win-time {
+      margin: 18px 0;
+      padding: 14px;
+      border-radius: 17px;
+      color: var(--green);
+      background: #e6f5f1;
+      font-size: 1.55rem;
+      font-weight: 900;
+    }
+
+    .win-actions {
+      display: grid;
+      gap: 9px;
+    }
+
+    .footer-note {
+      padding: 24px 12px 6px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 0.75rem;
+      line-height: 1.7;
+    }
+
+    .topbar {
+      border: 3px solid rgba(157, 189, 239, 0.72);
+      background: rgba(255, 255, 255, 0.94);
+      box-shadow: 0 10px 0 rgba(74, 101, 183, 0.1), 0 18px 34px rgba(47, 76, 145, 0.1);
+    }
+
+    .brand-copy strong {
+      color: var(--purple-dark);
+      font-size: 1.18rem;
+    }
+
+    .ghost-button,
+    .solid-button {
+      min-height: 48px;
+      border-radius: 16px;
+    }
+
+    .hero {
+      padding: clamp(24px, 5vw, 44px);
+      border: 3px solid #9fc4ff;
+      background:
+        linear-gradient(125deg, rgba(255, 255, 255, 0.98), rgba(239, 245, 255, 0.96)),
+        var(--paper);
+      box-shadow: 0 12px 0 rgba(82, 108, 227, 0.1), var(--shadow);
+    }
+
+    .hero::before {
+      border-color: rgba(255, 159, 47, 0.2);
+    }
+
+    .hero::after {
+      background: rgba(82, 108, 227, 0.12);
+    }
+
+    .eyebrow {
+      color: #6e4700;
+      background: #fff0ad;
+      box-shadow: 0 4px 0 rgba(255, 159, 47, 0.14);
+    }
+
+    .hero-copy {
+      max-width: none;
+      margin-bottom: 18px;
+      color: #3f5271;
+      font-weight: 800;
+    }
+
+    .mission-steps {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .mission-step {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-height: 68px;
+      padding: 12px 14px;
+      border: 2px solid #d5e5fa;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.94);
+      box-shadow: 0 7px 0 rgba(62, 93, 166, 0.08);
+      font-weight: 900;
+    }
+
+    .mission-step span {
+      display: grid;
+      flex: 0 0 38px;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      border-radius: 50%;
+      color: #fff;
+      background: linear-gradient(135deg, var(--orange), #ff7c55);
+      box-shadow: 0 5px 10px rgba(255, 126, 74, 0.25);
+      font-size: 1.05rem;
+    }
+
+    .selection-panel {
+      border: 3px solid #d5c9ff;
+      background: rgba(255, 255, 255, 0.96);
+      box-shadow: 0 12px 0 rgba(82, 108, 227, 0.08), 0 18px 36px rgba(47, 76, 145, 0.1);
+    }
+
+    .section-heading h2 {
+      color: var(--purple-dark);
+      font-size: clamp(1.45rem, 3vw, 2rem);
+    }
+
+    .control-label {
+      color: #40577e;
+      font-size: 0.95rem;
+    }
+
+    .tab-button {
+      min-height: 58px;
+      border: 2px solid #ccdded;
+      border-radius: 18px;
+      box-shadow: 0 5px 0 rgba(49, 75, 135, 0.07);
+      font-size: 1rem;
+    }
+
+    .tab-button:hover {
+      transform: translateY(-2px);
+    }
+
+    .tab-button.active {
+      border-color: var(--purple);
+      background: linear-gradient(135deg, #526ce3, #724fc5);
+      box-shadow: 0 7px 0 rgba(48, 72, 161, 0.2);
+      transform: translateY(-1px);
+    }
+
+    .publisher-tabs .tab-button:nth-child(1).active {
+      border-color: #ef6e67;
+      background: linear-gradient(135deg, #ff8c62, #ed626c);
+    }
+
+    .publisher-tabs .tab-button:nth-child(2).active {
+      border-color: #367fd6;
+      background: linear-gradient(135deg, #4ba4ed, #526ce3);
+    }
+
+    .publisher-tabs .tab-button:nth-child(3).active {
+      border-color: #1b9871;
+      background: linear-gradient(135deg, #32b889, #16876c);
+    }
+
+    .lesson-card {
+      position: relative;
+      min-height: 104px;
+      overflow: hidden;
+      border: 2px solid #d6e4f1;
+      border-radius: 22px;
+      box-shadow: 0 7px 0 rgba(52, 82, 145, 0.08), 0 12px 22px rgba(52, 82, 145, 0.08);
+    }
+
+    .lesson-card::after {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      width: var(--lesson-progress, 0%);
+      height: 7px;
+      border-radius: 0 999px 999px 0;
+      background: linear-gradient(90deg, #2ab887, #79d879);
+      content: "";
+      transition: width 0.25s ease;
+    }
+
+    .lesson-card:hover {
+      border-color: #8ea8ed;
+      box-shadow: 0 9px 0 rgba(52, 82, 145, 0.1), 0 16px 28px rgba(52, 82, 145, 0.12);
+      transform: translateY(-4px);
+    }
+
+    .lesson-card.complete {
+      border-color: #82d4b9;
+      background: #f3fff9;
+    }
+
+    .lesson-number-plain {
+      border-radius: 50%;
+      background: linear-gradient(135deg, #526ce3, #7b55ca);
+      box-shadow: 0 6px 12px rgba(82, 108, 227, 0.25);
+    }
+
+    .lesson-card:nth-child(3n + 2) .lesson-number-plain {
+      background: linear-gradient(135deg, #ff9f2f, #f16d55);
+    }
+
+    .lesson-card:nth-child(3n) .lesson-number-plain {
+      background: linear-gradient(135deg, #31b98b, #16876c);
+    }
+
+    .lesson-card.complete .lesson-number-plain {
+      background: linear-gradient(135deg, #2ab887, #16876c);
+    }
+
+    .lesson-card-copy h3 {
+      color: #293b5b;
+      font-size: 1.05rem;
+    }
+
+    .word-card {
+      border-width: 5px;
+      border-radius: 25px;
+      box-shadow: 0 8px 0 rgba(55, 91, 181, 0.13), 0 15px 26px rgba(49, 85, 177, 0.13);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .word-card:hover {
+      box-shadow: 0 10px 0 rgba(55, 91, 181, 0.16), 0 18px 30px rgba(49, 85, 177, 0.16);
+      transform: translateY(-4px);
+    }
+
+    /* 遊戲畫面：桌面版依可視高度縮放圖卡，避免整頁需要垂直捲動。 */
+    @media (min-width: 861px) and (min-height: 761px) {
+      #game-view:not(.hidden) .game-board {
+        width: min(100%, calc(100dvh - 245px));
+        margin-inline: auto;
+      }
+
+      #game-view:not(.hidden) .game-main {
+        padding: clamp(12px, 1.8vh, 18px);
+      }
+
+      #game-view:not(.hidden) .game-title-row {
+        margin-bottom: clamp(8px, 1.4vh, 12px);
+      }
+
+      #game-view:not(.hidden) .game-side {
+        padding: clamp(16px, 2vh, 20px);
+      }
+    }
+
+    /* 較矮的桌面或橫向平板：再壓縮標題與操作區，保留完整正方形圖卡。 */
+    @media (min-width: 861px) and (max-height: 760px) {
+      .app-shell {
+        padding-top: max(8px, env(safe-area-inset-top));
+        padding-bottom: max(8px, env(safe-area-inset-bottom));
+      }
+
+      .topbar {
+        top: 5px;
+        min-height: 56px;
+        padding-block: 6px;
+      }
+
+      .brand-mark {
+        width: 56px;
+        height: 38px;
+      }
+
+      main {
+        padding-top: 10px;
+      }
+
+      #game-view:not(.hidden) .game-board {
+        width: min(100%, calc(100dvh - 190px));
+        margin-inline: auto;
+      }
+
+      #game-view:not(.hidden) .game-main {
+        padding: 10px;
+      }
+
+      #game-view:not(.hidden) .game-title-row {
+        margin-bottom: 7px;
+      }
+
+      #game-view:not(.hidden) .game-title-row h2 {
+        margin-top: 2px;
+        font-size: 1.15rem;
+      }
+
+      #game-view:not(.hidden) .game-side {
+        top: 72px;
+        padding: 13px;
+      }
+
+      #game-view:not(.hidden) .target-display {
+        margin-bottom: 9px;
+        padding: 10px;
+        font-size: 1.65rem;
+      }
+
+      #game-view:not(.hidden) .stats-grid {
+        margin-bottom: 8px;
+      }
+
+      #game-view:not(.hidden) .stat-card {
+        padding: 8px;
+      }
+
+      #game-view:not(.hidden) .game-tip {
+        margin-bottom: 8px;
+        font-size: 0.76rem;
+        line-height: 1.45;
+      }
+
+      #game-view:not(.hidden) .side-actions {
+        gap: 6px;
+      }
+
+      #game-view:not(.hidden) .side-actions button {
+        min-height: 38px;
+        padding-block: 6px;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .game-board {
+        width: min(100%, 720px);
+        margin-inline: auto;
+      }
+    }
+
+    @media (max-width: 650px) {
+      .game-main {
+        padding: 10px;
+        border-radius: 20px;
+      }
+
+      .game-board {
+        border-width: 3px;
+        border-radius: 17px;
+      }
+    }
+    @media (max-width: 860px) {
+      .game-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .game-side {
+        position: static;
+        display: grid;
+        grid-template-columns: minmax(180px, 0.8fr) 1fr;
+        gap: 16px;
+      }
+
+      .side-actions {
+        align-self: end;
+      }
+    }
+
+    @media (max-width: 650px) {
+      .mission-steps {
+        grid-template-columns: 1fr;
+      }
+
+      .mission-step {
+        min-height: 58px;
+      }
+      .app-shell {
+        width: min(100% - 16px, 1180px);
+      }
+
+      .topbar {
+        top: 5px;
+        border-radius: 18px;
+      }
+
+      .brand-copy span {
+        display: none;
+      }
+
+      .top-actions .ghost-button {
+        min-width: 48px;
+        padding-inline: 12px;
+      }
+
+      .hero,
+      .selection-panel {
+        border-radius: 24px;
+      }
+
+      .hero {
+        padding: 30px 21px;
+      }
+
+      .grade-tabs {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .lesson-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .word-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .word-card {
+        max-width: none;
+      }
+
+      .detail-head {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .detail-copy h2 {
+        white-space: normal;
+      }
+
+      .game-title-row {
+        align-items: flex-start;
+      }
+
+      .game-side {
+        display: block;
+      }
+
+      .game-tip {
+        margin-top: 14px;
+      }
+    }
+
+    @media (max-width: 390px) {
+      .publisher-tabs {
+        grid-template-columns: 1fr;
+      }
+
+      .word-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .lesson-card {
+        grid-template-columns: 52px minmax(0, 1fr);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <button class="brand-button" id="home-button" type="button" aria-label="回到版本與年級選單">
+        <span class="brand-mark" aria-hidden="true"><img src="assets/se365-logo.png" alt=""></span>
+        <span class="brand-copy">
+          <strong>詞語尋寶趣</strong>
+
+        </span>
+      </button>
+      <div class="top-actions">
+        <button class="ghost-button" id="settings-button" type="button">遊戲設定</button>
+      </div>
+    </header>
+
+    <main>
+      <section id="home-view">
+        <div class="hero">
+          <p class="eyebrow">上學期</p>
+          <p class="hero-copy">依照三個步驟開始詞語尋寶任務。</p>
+          <div class="mission-steps" role="list" aria-label="使用步驟">
+            <div class="mission-step" role="listitem"><span>1</span><strong>選出版社與年級</strong></div>
+            <div class="mission-step" role="listitem"><span>2</span><strong>選課次與詞語</strong></div>
+            <div class="mission-step" role="listitem"><span>3</span><strong>找出藏起來的詞語</strong></div>
+          </div>
+        </div>
+
+        <div class="selection-panel">
+          <div class="section-heading">
+            <div>
+              <h2>選擇尋寶任務</h2>
+            </div>
+          </div>
+          <p class="control-label">第 1 步｜選擇出版社</p>
+          <div class="segmented publisher-tabs" id="publisher-tabs" aria-label="出版社"></div>
+          <p class="control-label">第 2 步｜選擇年級</p>
+          <div class="segmented grade-tabs" id="grade-tabs" aria-label="年級"></div>
+          <p class="control-label">第 3 步｜選擇課次</p>
+          <div class="lesson-grid" id="lesson-grid"></div>
+        </div>
+        <footer class="site-footer">
+          <p>圖片皆以生成式 AI 生成，僅供非營利教學使用。</p>
+          <p>教育部標準楷書字型來源：中華民國教育部。</p>
+        </footer>
+
+      </section>
+
+      <section class="hidden" id="words-view">
+        <div class="detail-head">
+          <button class="ghost-button" id="back-to-lessons" type="button">返回課次</button>
+          <div class="detail-copy">
+            <p id="lesson-kicker">南一・一年級・第 1 課</p>
+            <h2 id="lesson-title"></h2>
+          </div>
+          <div class="lesson-status-actions">
+            <span class="progress-note" id="lesson-progress">本課進度 0／0</span>
+            <button class="lesson-reset-button" id="reset-lesson-progress" type="button">重設本課進度</button>
+          </div>
+        </div>
+        <div class="word-grid" id="word-grid"></div>
+      </section>
+
+      <section class="hidden" id="game-view">
+        <div class="game-layout">
+          <div class="game-main">
+            <div class="game-title-row">
+              <div>
+                <p class="game-kicker" id="game-kicker"></p>
+                <h2 id="game-heading"></h2>
+              </div>
+              <div class="score-pill"><span id="score-value">0</span>／10</div>
+            </div>
+            <div class="game-board" id="game-board" aria-label="詞語尋寶遊戲區">
+              <div class="board-loading" id="board-loading">底圖載入中……</div>
+            </div>
+          </div>
+          <aside class="game-side">
+            <div>
+              <h3>這次要找</h3>
+              <div class="target-display" id="target-display"></div>
+              <div class="stats-grid">
+                <div class="stat-card">
+                  <span>已找到</span>
+                  <strong id="found-stat">0 個</strong>
+                </div>
+                <div class="stat-card">
+                  <span>使用時間</span>
+                  <strong id="timer-display">00:00</strong>
+                </div>
+              </div>
+            </div>
+            <div>
+              <p class="game-tip">點一下藏在圖中的詞語。若文字太大、太小或不清楚，可開啟右上方的「顯示設定」。</p>
+              <div class="side-actions">
+                <button class="solid-button" id="shuffle-button" type="button">重新排列</button>
+                <button class="ghost-button" id="back-to-words" type="button">返回本課詞語</button>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+  </div>
+
+  <div class="modal-backdrop hidden" id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="settings-title">顯示設定</h2>
+        <button class="icon-button" id="close-settings" type="button" aria-label="關閉設定">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="setting-preview" id="setting-preview"><span>詞語大小預覽</span></div>
+
+        <div class="setting-group">
+          <div class="setting-row">
+            <label for="size-range">詞語字級</label>
+            <output class="range-value" id="size-value" for="size-range">100％</output>
+          </div>
+          <input id="size-range" type="range" min="60" max="200" step="5" value="100">
+          <p class="setting-help">可調整圖中藏字的大小，設定會保留在這一台裝置。</p>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-row">
+            <label for="opacity-range">文字透明度</label>
+            <output class="range-value" id="opacity-value" for="opacity-range">82％</output>
+          </div>
+          <input id="opacity-range" type="range" min="10" max="100" step="5" value="82">
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-row">
+            <strong>文字顏色</strong>
+            <input id="custom-color" type="color" value="#ffffff" aria-label="自訂文字顏色">
+          </div>
+          <div class="color-list" id="color-list">
+            <button class="color-choice" type="button" data-color="#ffffff" style="--choice-color:#ffffff" aria-label="白色"></button>
+            <button class="color-choice" type="button" data-color="#111111" style="--choice-color:#111111" aria-label="黑色"></button>
+            <button class="color-choice" type="button" data-color="#ffe66d" style="--choice-color:#ffe66d" aria-label="黃色"></button>
+            <button class="color-choice" type="button" data-color="#68d5ff" style="--choice-color:#68d5ff" aria-label="淺藍色"></button>
+            <button class="color-choice" type="button" data-color="#ff7f8d" style="--choice-color:#ff7f8d" aria-label="粉紅色"></button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-row"><strong>文字外觀</strong></div>
+          <div class="style-options">
+            <label class="radio-card"><input type="radio" name="text-style" value="outline">清楚描邊</label>
+            <label class="radio-card"><input type="radio" name="text-style" value="simple" checked>柔和陰影</label>
+          </div>
+          <p class="setting-help">使用注音字型時會自動改用柔和陰影，避免注音被描邊遮住。</p>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-row">
+            <label for="general-font">一般字型</label>
+          </div>
+          <select class="font-select" id="general-font">
+            <option value="iansui">芫荽體（預設）</option>
+            <option value="edukai">教育部標準楷書（標楷體）</option>
+          </select>
+          <p class="setting-help">兩種字型皆採臺灣教育常用標準字形；切換後會套用至網站與無注音詞語。</p>
+        </div>
+        <div class="setting-group">
+          <div class="setting-row">
+            <label for="bpmf-mode">注音字型</label>
+          </div>
+          <select class="font-select" id="bpmf-mode">
+            <option value="auto">自動（低年級芫荽，中高年級一般）</option>
+            <option value="iansui">全年級使用芫荽注音體</option>
+            <option value="zihi">全年級使用字嗨注音體</option>
+            <option value="none">全年級使用一般字型</option>
+          </select>
+          <p class="setting-help">自動模式讓一、二年級顯示芫荽注音體，三至六年級維持一般字型。</p>
+        </div>
+
+        <div class="setting-group">
+          <label class="check-row">
+            <span>找到後朗讀詞語</span>
+            <input id="voice-enabled" type="checkbox" checked>
+          </label>
+          <div class="setting-row" style="margin-top:14px">
+            <label for="voice-rate">朗讀速度</label>
+            <output class="range-value" id="voice-rate-value" for="voice-rate">1.0 倍</output>
+          </div>
+          <input id="voice-rate" type="range" min="0.6" max="1.5" step="0.1" value="1">
+        </div>
+
+
+        <div class="modal-actions">
+          <button class="ghost-button" id="reset-settings" type="button">恢復預設</button>
+          <button class="solid-button" id="save-settings" type="button">儲存設定</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="win-modal" role="dialog" aria-modal="true" aria-labelledby="win-title">
+    <div class="win-card">
+      <div class="win-mark" aria-hidden="true">✓</div>
+      <h2 id="win-title">尋寶完成</h2>
+      <p>你找到了全部 10 個「<strong id="win-word"></strong>」。</p>
+      <div class="win-time">完成時間：<span id="win-time">00:00</span></div>
+      <div class="win-actions">
+        <button class="solid-button" id="next-word-button" type="button">下一個詞語</button>
+        <button class="ghost-button" id="win-back-button" type="button">回到本課詞語</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    "use strict";
+
+    const TREASURE_DATA = {"meta":{"schoolYear":"115","semester":"上學期","publishers":["南一","康軒","翰林"],"lessonCount":200,"wordCount":2665,"gradeCounts":{"南一":{"1":{"lessons":7,"words":79},"2":{"lessons":12,"words":193},"3":{"lessons":12,"words":159},"4":{"lessons":12,"words":145},"5":{"lessons":12,"words":182},"6":{"lessons":12,"words":168}},"康軒":{"1":{"lessons":6,"words":23},"2":{"lessons":12,"words":142},"3":{"lessons":12,"words":138},"4":{"lessons":12,"words":131},"5":{"lessons":12,"words":173},"6":{"lessons":12,"words":157}},"翰林":{"1":{"lessons":7,"words":71},"2":{"lessons":12,"words":195},"3":{"lessons":12,"words":159},"4":{"lessons":12,"words":157},"5":{"lessons":12,"words":198},"6":{"lessons":12,"words":195}}}},"courses":{"南一":{"1":[{"lesson":1,"title":"小船","words":[{"word":"小船","image":"images/0001.webp"},{"word":"水上","image":"images/0002.webp"},{"word":"走","image":"images/0003.webp"},{"word":"一左一右","image":"images/0004.webp"},{"word":"向前","image":"images/0005.webp"},{"word":"小魚","image":"images/0006.webp"},{"word":"也","image":"images/0007.webp"},{"word":"來","image":"images/0008.webp"},{"word":"加油","image":"images/0009.webp"}]},{"lesson":2,"title":"印手印","words":[{"word":"印","image":"images/0010.webp"},{"word":"張開","image":"images/0011.webp"},{"word":"印出","image":"images/0012.webp"},{"word":"招手","image":"images/0013.webp"},{"word":"車子","image":"images/0014.webp"},{"word":"地上","image":"images/0015.webp"},{"word":"小花","image":"images/0016.webp"},{"word":"一朵","image":"images/0017.webp"},{"word":"開在","image":"images/0018.webp"},{"word":"笑臉","image":"images/0019.webp"}]},{"lesson":3,"title":"吹泡泡","words":[{"word":"吹","image":"images/0020.webp"},{"word":"泡泡","image":"images/0021.webp"},{"word":"玩","image":"images/0022.webp"},{"word":"大家","image":"images/0023.webp"},{"word":"一起","image":"images/0024.webp"},{"word":"好多","image":"images/0025.webp"},{"word":"我","image":"images/0026.webp"},{"word":"的","image":"images/0027.webp"},{"word":"你","image":"images/0028.webp"},{"word":"好像","image":"images/0029.webp"},{"word":"抱抱","image":"images/0030.webp"}]},{"lesson":4,"title":"你好","words":[{"word":"跟","image":"images/0031.webp"},{"word":"爸爸","image":"images/0032.webp"},{"word":"到","image":"images/0033.webp"},{"word":"青青的","image":"images/0034.webp"},{"word":"大叫","image":"images/0035.webp"},{"word":"一下子","image":"images/0036.webp"},{"word":"那頭","image":"images/0037.webp"},{"word":"想","image":"images/0038.webp"},{"word":"和","image":"images/0039.webp"},{"word":"要","image":"images/0040.webp"},{"word":"他","image":"images/0041.webp"},{"word":"做","image":"images/0042.webp"},{"word":"朋友","image":"images/0043.webp"}]},{"lesson":5,"title":"外星人","words":[{"word":"外星人","image":"images/0044.webp"},{"word":"住","image":"images/0045.webp"},{"word":"哪個","image":"images/0046.webp"},{"word":"星球","image":"images/0047.webp"},{"word":"我們","image":"images/0048.webp"},{"word":"這裡","image":"images/0049.webp"},{"word":"有","image":"images/0050.webp"},{"word":"有沒有","image":"images/0051.webp"},{"word":"是","image":"images/0052.webp"},{"word":"什麼","image":"images/0053.webp"},{"word":"河流","image":"images/0054.webp"}]},{"lesson":6,"title":"小金魚","words":[{"word":"金魚","image":"images/0055.webp"},{"word":"吐","image":"images/0056.webp"},{"word":"說","image":"images/0057.webp"},{"word":"句","image":"images/0058.webp"},{"word":"話","image":"images/0059.webp"},{"word":"兩句","image":"images/0060.webp"},{"word":"魚缸","image":"images/0061.webp"},{"word":"都是","image":"images/0062.webp"},{"word":"悄悄話","image":"images/0063.webp"},{"word":"搖","image":"images/0064.webp"},{"word":"尾巴","image":"images/0065.webp"},{"word":"開滿","image":"images/0066.webp"},{"word":"紅花","image":"images/0067.webp"}]},{"lesson":7,"title":"紅紅的春","words":[{"word":"春","image":"images/0068.webp"},{"word":"貼","image":"images/0069.webp"},{"word":"為什麼","image":"images/0070.webp"},{"word":"呢","image":"images/0071.webp"},{"word":"為了","image":"images/0072.webp"},{"word":"請","image":"images/0073.webp"},{"word":"春天","image":"images/0074.webp"},{"word":"家裡","image":"images/0075.webp"},{"word":"把","image":"images/0076.webp"},{"word":"好不好","image":"images/0077.webp"},{"word":"房子","image":"images/0078.webp"},{"word":"幸福","image":"images/0079.webp"}]}],"2":[{"lesson":1,"title":"打招呼","words":[{"word":"打招呼","image":"images/0080.webp"},{"word":"白雲","image":"images/0081.webp"},{"word":"柔","image":"images/0082.webp"},{"word":"向前","image":"images/0083.webp"},{"word":"游","image":"images/0084.webp"},{"word":"噴出","image":"images/0085.webp"},{"word":"美麗","image":"images/0086.webp"},{"word":"水柱","image":"images/0087.webp"},{"word":"試一試","image":"images/0088.webp"},{"word":"吸","image":"images/0089.webp"},{"word":"用力","image":"images/0090.webp"},{"word":"擠","image":"images/0091.webp"},{"word":"哇","image":"images/0092.webp"},{"word":"又","image":"images/0093.webp"},{"word":"第一次","image":"images/0094.webp"},{"word":"成功","image":"images/0095.webp"}]},{"lesson":2,"title":"爬梯子","words":[{"word":"爬","image":"images/0096.webp"},{"word":"梯子","image":"images/0097.webp"},{"word":"白紙","image":"images/0098.webp"},{"word":"一條","image":"images/0099.webp"},{"word":"線","image":"images/0100.webp"},{"word":"好像","image":"images/0101.webp"},{"word":"身高","image":"images/0102.webp"},{"word":"生日","image":"images/0103.webp"},{"word":"迫不及待","image":"images/0104.webp"},{"word":"站","image":"images/0105.webp"},{"word":"沿著","image":"images/0106.webp"},{"word":"頭頂","image":"images/0107.webp"},{"word":"一格","image":"images/0108.webp"},{"word":"哪一天","image":"images/0109.webp"},{"word":"才","image":"images/0110.webp"},{"word":"最高","image":"images/0111.webp"}]},{"lesson":3,"title":"勇氣樹","words":[{"word":"勇氣","image":"images/0112.webp"},{"word":"教室","image":"images/0113.webp"},{"word":"一棵","image":"images/0114.webp"},{"word":"葉子","image":"images/0115.webp"},{"word":"克服","image":"images/0116.webp"},{"word":"害怕","image":"images/0117.webp"},{"word":"努力","image":"images/0118.webp"},{"word":"完成","image":"images/0119.webp"},{"word":"事","image":"images/0120.webp"},{"word":"跌倒","image":"images/0121.webp"},{"word":"騎車","image":"images/0122.webp"},{"word":"時","image":"images/0123.webp"},{"word":"怕黑","image":"images/0124.webp"},{"word":"低低的","image":"images/0125.webp"},{"word":"小聲","image":"images/0126.webp"},{"word":"故事","image":"images/0127.webp"}]},{"lesson":4,"title":"一天的時間","words":[{"word":"一塊","image":"images/0128.webp"},{"word":"圓形","image":"images/0129.webp"},{"word":"芝麻餅","image":"images/0130.webp"},{"word":"咬","image":"images/0131.webp"},{"word":"吃飯","image":"images/0132.webp"},{"word":"做","image":"images/0133.webp"},{"word":"功課","image":"images/0134.webp"},{"word":"洗澡","image":"images/0135.webp"},{"word":"收拾","image":"images/0136.webp"},{"word":"整理","image":"images/0137.webp"},{"word":"書包","image":"images/0138.webp"},{"word":"遊戲","image":"images/0139.webp"},{"word":"剩","image":"images/0140.webp"}]},{"lesson":5,"title":"小書蟲","words":[{"word":"書蟲","image":"images/0141.webp"},{"word":"森林","image":"images/0142.webp"},{"word":"動物","image":"images/0143.webp"},{"word":"大王","image":"images/0144.webp"},{"word":"坐","image":"images/0145.webp"},{"word":"下午","image":"images/0146.webp"},{"word":"停","image":"images/0147.webp"},{"word":"一座","image":"images/0148.webp"},{"word":"橋","image":"images/0149.webp"},{"word":"急著","image":"images/0150.webp"},{"word":"圖書館","image":"images/0151.webp"},{"word":"百科全書","image":"images/0152.webp"},{"word":"原來","image":"images/0153.webp"},{"word":"從此","image":"images/0154.webp"},{"word":"不管","image":"images/0155.webp"},{"word":"一種","image":"images/0156.webp"}]},{"lesson":6,"title":"從自己開始","words":[{"word":"自己","image":"images/0157.webp"},{"word":"沙灘","image":"images/0158.webp"},{"word":"撿著","image":"images/0159.webp"},{"word":"垃圾","image":"images/0160.webp"},{"word":"眼前","image":"images/0161.webp"},{"word":"塑膠","image":"images/0162.webp"},{"word":"對","image":"images/0163.webp"},{"word":"牠們","image":"images/0164.webp"},{"word":"安全","image":"images/0165.webp"},{"word":"吧","image":"images/0166.webp"},{"word":"如果","image":"images/0167.webp"},{"word":"該","image":"images/0168.webp"},{"word":"留","image":"images/0169.webp"},{"word":"便條","image":"images/0170.webp"},{"word":"減少","image":"images/0171.webp"}]},{"lesson":7,"title":"等兔子來撞樹","words":[{"word":"等","image":"images/0172.webp"},{"word":"兔子","image":"images/0173.webp"},{"word":"撞","image":"images/0174.webp"},{"word":"農夫","image":"images/0175.webp"},{"word":"夏天","image":"images/0176.webp"},{"word":"剛","image":"images/0177.webp"},{"word":"趕路","image":"images/0178.webp"},{"word":"幸運","image":"images/0179.webp"},{"word":"以後","image":"images/0180.webp"},{"word":"耕","image":"images/0181.webp"},{"word":"守著","image":"images/0182.webp"},{"word":"夜晚","image":"images/0183.webp"},{"word":"北風","image":"images/0184.webp"},{"word":"搖著","image":"images/0185.webp"}]},{"lesson":8,"title":"角和腳","words":[{"word":"角","image":"images/0186.webp"},{"word":"腳","image":"images/0187.webp"},{"word":"口渴","image":"images/0188.webp"},{"word":"花鹿","image":"images/0189.webp"},{"word":"喝水","image":"images/0190.webp"},{"word":"倒影","image":"images/0191.webp"},{"word":"瘦","image":"images/0192.webp"},{"word":"滿意","image":"images/0193.webp"},{"word":"卻","image":"images/0194.webp"},{"word":"獅子","image":"images/0195.webp"},{"word":"追","image":"images/0196.webp"},{"word":"嚇","image":"images/0197.webp"},{"word":"被","image":"images/0198.webp"},{"word":"樹枝","image":"images/0199.webp"},{"word":"掙脫","image":"images/0200.webp"},{"word":"速度","image":"images/0201.webp"},{"word":"直到","image":"images/0202.webp"},{"word":"救","image":"images/0203.webp"}]},{"lesson":9,"title":"赤腳國王","words":[{"word":"赤腳","image":"images/0204.webp"},{"word":"國王","image":"images/0205.webp"},{"word":"熱","image":"images/0206.webp"},{"word":"燙","image":"images/0207.webp"},{"word":"王宮","image":"images/0208.webp"},{"word":"涼快","image":"images/0209.webp"},{"word":"踩","image":"images/0210.webp"},{"word":"地毯","image":"images/0211.webp"},{"word":"暖和","image":"images/0212.webp"},{"word":"馬車","image":"images/0213.webp"},{"word":"壞","image":"images/0214.webp"},{"word":"難走","image":"images/0215.webp"},{"word":"一定","image":"images/0216.webp"},{"word":"更","image":"images/0217.webp"},{"word":"踩高蹺","image":"images/0218.webp"},{"word":"隨身","image":"images/0219.webp"},{"word":"主意","image":"images/0220.webp"},{"word":"想法","image":"images/0221.webp"},{"word":"於是","image":"images/0222.webp"},{"word":"舒服","image":"images/0223.webp"}]},{"lesson":10,"title":"去農場玩","words":[{"word":"成群","image":"images/0224.webp"},{"word":"靜靜的","image":"images/0225.webp"},{"word":"抬","image":"images/0226.webp"},{"word":"非常","image":"images/0227.webp"},{"word":"有趣","image":"images/0228.webp"},{"word":"近看","image":"images/0229.webp"},{"word":"一堆堆","image":"images/0230.webp"},{"word":"棉花","image":"images/0231.webp"},{"word":"遠看","image":"images/0232.webp"},{"word":"風景畫","image":"images/0233.webp"},{"word":"忽然","image":"images/0234.webp"},{"word":"聽見","image":"images/0235.webp"},{"word":"揮手","image":"images/0236.webp"},{"word":"慢慢","image":"images/0237.webp"},{"word":"依依不捨","image":"images/0238.webp"},{"word":"放假","image":"images/0239.webp"}]},{"lesson":11,"title":"幸福湯圓","words":[{"word":"湯圓","image":"images/0240.webp"},{"word":"今天","image":"images/0241.webp"},{"word":"冬至","image":"images/0242.webp"},{"word":"妹妹","image":"images/0243.webp"},{"word":"升起","image":"images/0244.webp"},{"word":"太陽","image":"images/0245.webp"},{"word":"因為","image":"images/0246.webp"},{"word":"期待","image":"images/0247.webp"},{"word":"盯著","image":"images/0248.webp"},{"word":"糯米團","image":"images/0249.webp"},{"word":"芝麻粉","image":"images/0250.webp"},{"word":"變成","image":"images/0251.webp"},{"word":"南瓜粉","image":"images/0252.webp"},{"word":"黃色","image":"images/0253.webp"},{"word":"真是","image":"images/0254.webp"},{"word":"笑呵呵","image":"images/0255.webp"},{"word":"接著","image":"images/0256.webp"},{"word":"小牛","image":"images/0257.webp"}]},{"lesson":12,"title":"到野外上課","words":[{"word":"野外","image":"images/0258.webp"},{"word":"課本","image":"images/0259.webp"},{"word":"模型","image":"images/0260.webp"},{"word":"蜜蜂","image":"images/0261.webp"},{"word":"蝴蝶","image":"images/0262.webp"},{"word":"飛","image":"images/0263.webp"},{"word":"活生生","image":"images/0264.webp"},{"word":"圖片","image":"images/0265.webp"},{"word":"畫筆","image":"images/0266.webp"},{"word":"顏料","image":"images/0267.webp"},{"word":"小湖","image":"images/0268.webp"},{"word":"調色盤","image":"images/0269.webp"},{"word":"迷宮","image":"images/0270.webp"},{"word":"逛","image":"images/0271.webp"},{"word":"魚兒","image":"images/0272.webp"}]}],"3":[{"lesson":1,"title":"你好，新朋友","words":[{"word":"泥土","image":"images/0273.webp"},{"word":"化成","image":"images/0274.webp"},{"word":"小雲雀","image":"images/0275.webp"},{"word":"輕快","image":"images/0276.webp"},{"word":"羽衣","image":"images/0277.webp"},{"word":"清脆","image":"images/0278.webp"},{"word":"頭髮","image":"images/0279.webp"},{"word":"四處","image":"images/0280.webp"},{"word":"旅行","image":"images/0281.webp"},{"word":"平安","image":"images/0282.webp"},{"word":"男孩","image":"images/0283.webp"},{"word":"開朗","image":"images/0284.webp"},{"word":"足球","image":"images/0285.webp"}]},{"lesson":2,"title":"我們的約定","words":[{"word":"走廊","image":"images/0286.webp"},{"word":"訂定","image":"images/0287.webp"},{"word":"班級","image":"images/0288.webp"},{"word":"公約","image":"images/0289.webp"},{"word":"紛紛","image":"images/0290.webp"},{"word":"主持","image":"images/0291.webp"},{"word":"記錄","image":"images/0292.webp"},{"word":"聊天","image":"images/0293.webp"},{"word":"發言","image":"images/0294.webp"},{"word":"熱烈","image":"images/0295.webp"},{"word":"這些","image":"images/0296.webp"},{"word":"提醒","image":"images/0297.webp"},{"word":"幾家歡樂幾家愁","image":"images/0298.webp"}]},{"lesson":3,"title":"下課十分鐘","words":[{"word":"短短的","image":"images/0299.webp"},{"word":"分鐘","image":"images/0300.webp"},{"word":"鬼","image":"images/0301.webp"},{"word":"熱鬧","image":"images/0302.webp"},{"word":"準","image":"images/0303.webp"},{"word":"朝","image":"images/0304.webp"},{"word":"手舞足蹈","image":"images/0305.webp"},{"word":"表情","image":"images/0306.webp"},{"word":"暢快","image":"images/0307.webp"},{"word":"無比","image":"images/0308.webp"},{"word":"總是","image":"images/0309.webp"},{"word":"響","image":"images/0310.webp"},{"word":"得意忘形","image":"images/0311.webp"},{"word":"盡責","image":"images/0312.webp"}]},{"lesson":4,"title":"一顆黑點","words":[{"word":"悶悶不樂","image":"images/0313.webp"},{"word":"煩惱","image":"images/0314.webp"},{"word":"吵","image":"images/0315.webp"},{"word":"勉強","image":"images/0316.webp"},{"word":"忍耐","image":"images/0317.webp"},{"word":"發脾氣","image":"images/0318.webp"},{"word":"理解","image":"images/0319.webp"},{"word":"中央","image":"images/0320.webp"},{"word":"一頭霧水","image":"images/0321.webp"},{"word":"緊接著","image":"images/0322.webp"},{"word":"筆尖","image":"images/0323.webp"},{"word":"雖然","image":"images/0324.webp"},{"word":"大嗓門","image":"images/0325.webp"}]},{"lesson":5,"title":"火大了","words":[{"word":"噴火龍","image":"images/0326.webp"},{"word":"怒氣沖天","image":"images/0327.webp"},{"word":"身體","image":"images/0328.webp"},{"word":"兄弟","image":"images/0329.webp"},{"word":"吐","image":"images/0330.webp"},{"word":"轉眼間","image":"images/0331.webp"},{"word":"東倒西歪","image":"images/0332.webp"},{"word":"消防警鈴","image":"images/0333.webp"},{"word":"注入","image":"images/0334.webp"},{"word":"消防員","image":"images/0335.webp"},{"word":"傷","image":"images/0336.webp"},{"word":"死","image":"images/0337.webp"},{"word":"原諒","image":"images/0338.webp"}]},{"lesson":6,"title":"我該怎麼辦？","words":[{"word":"布幕","image":"images/0339.webp"},{"word":"杯子","image":"images/0340.webp"},{"word":"流","image":"images/0341.webp"},{"word":"溼透","image":"images/0342.webp"},{"word":"雙手抱胸","image":"images/0343.webp"},{"word":"負責","image":"images/0344.webp"},{"word":"逃走","image":"images/0345.webp"},{"word":"怎麼辦","image":"images/0346.webp"},{"word":"露出","image":"images/0347.webp"},{"word":"問題","image":"images/0348.webp"},{"word":"一部分","image":"images/0349.webp"},{"word":"灰","image":"images/0350.webp"},{"word":"剪","image":"images/0351.webp"}]},{"lesson":7,"title":"最年輕的奶奶","words":[{"word":"手背","image":"images/0352.webp"},{"word":"斑點","image":"images/0353.webp"},{"word":"皺紋","image":"images/0354.webp"},{"word":"淘氣","image":"images/0355.webp"},{"word":"不懂","image":"images/0356.webp"},{"word":"凡事","image":"images/0357.webp"},{"word":"梳","image":"images/0358.webp"},{"word":"夾","image":"images/0359.webp"},{"word":"藏寶","image":"images/0360.webp"},{"word":"捏","image":"images/0361.webp"},{"word":"摺","image":"images/0362.webp"},{"word":"仔細","image":"images/0363.webp"},{"word":"藝術家","image":"images/0364.webp"},{"word":"創意","image":"images/0365.webp"}]},{"lesson":8,"title":"魔「髮」哥哥","words":[{"word":"理髮店","image":"images/0366.webp"},{"word":"魔","image":"images/0367.webp"},{"word":"圍巾","image":"images/0368.webp"},{"word":"近視眼","image":"images/0369.webp"},{"word":"籃框","image":"images/0370.webp"},{"word":"失誤","image":"images/0371.webp"},{"word":"愉快","image":"images/0372.webp"},{"word":"全數","image":"images/0373.webp"},{"word":"垃圾桶","image":"images/0374.webp"},{"word":"剪刀","image":"images/0375.webp"},{"word":"曾經","image":"images/0376.webp"},{"word":"機會","image":"images/0377.webp"},{"word":"鏡子","image":"images/0378.webp"},{"word":"整齊","image":"images/0379.webp"}]},{"lesson":9,"title":"穿白袍的醫生伯伯","words":[{"word":"醫生","image":"images/0380.webp"},{"word":"穿著","image":"images/0381.webp"},{"word":"白袍","image":"images/0382.webp"},{"word":"戴上","image":"images/0383.webp"},{"word":"聽筒","image":"images/0384.webp"},{"word":"啄木鳥","image":"images/0385.webp"},{"word":"準備","image":"images/0386.webp"},{"word":"樹幹","image":"images/0387.webp"},{"word":"敲","image":"images/0388.webp"},{"word":"病毒","image":"images/0389.webp"},{"word":"蘋果","image":"images/0390.webp"},{"word":"般","image":"images/0391.webp"},{"word":"溫暖","image":"images/0392.webp"},{"word":"乖乖","image":"images/0393.webp"},{"word":"吃藥","image":"images/0394.webp"}]},{"lesson":10,"title":"唉呀！誤會大了","words":[{"word":"北極熊","image":"images/0395.webp"},{"word":"雪白","image":"images/0396.webp"},{"word":"腦海","image":"images/0397.webp"},{"word":"事實","image":"images/0398.webp"},{"word":"根本","image":"images/0399.webp"},{"word":"反射","image":"images/0400.webp"},{"word":"皮膚","image":"images/0401.webp"},{"word":"豬","image":"images/0402.webp"},{"word":"呆頭呆腦","image":"images/0403.webp"},{"word":"印象","image":"images/0404.webp"},{"word":"記憶力","image":"images/0405.webp"},{"word":"打滾","image":"images/0406.webp"}]},{"lesson":11,"title":"石虎的告白","words":[{"word":"額頭","image":"images/0407.webp"},{"word":"石虎","image":"images/0408.webp"},{"word":"貓","image":"images/0409.webp"},{"word":"臺灣","image":"images/0410.webp"},{"word":"獨一無二","image":"images/0411.webp"},{"word":"一萬","image":"images/0412.webp"},{"word":"祖先","image":"images/0413.webp"},{"word":"青蛙","image":"images/0414.webp"},{"word":"捉到","image":"images/0415.webp"},{"word":"人類","image":"images/0416.webp"},{"word":"占為己有","image":"images/0417.webp"},{"word":"雞肉","image":"images/0418.webp"},{"word":"威風","image":"images/0419.webp"}]},{"lesson":12,"title":"昆蟲的保命妙招","words":[{"word":"昆蟲","image":"images/0420.webp"},{"word":"攻擊","image":"images/0421.webp"},{"word":"演化","image":"images/0422.webp"},{"word":"保命","image":"images/0423.webp"},{"word":"後翅","image":"images/0424.webp"},{"word":"敵人","image":"images/0425.webp"},{"word":"四周","image":"images/0426.webp"},{"word":"以免","image":"images/0427.webp"},{"word":"竹節蟲","image":"images/0428.webp"},{"word":"演技","image":"images/0429.webp"},{"word":"擊退","image":"images/0430.webp"},{"word":"放屁","image":"images/0431.webp"}]}],"4":[{"lesson":1,"title":"窗口邊的臺灣欒樹","words":[{"word":"窗戶","image":"images/0432.webp"},{"word":"浪漫","image":"images/0433.webp"},{"word":"四季","image":"images/0434.webp"},{"word":"素淨","image":"images/0435.webp"},{"word":"嫩葉","image":"images/0436.webp"},{"word":"繁華","image":"images/0437.webp"},{"word":"墨綠","image":"images/0438.webp"},{"word":"多采多姿","image":"images/0439.webp"},{"word":"一簇","image":"images/0440.webp"},{"word":"幾週","image":"images/0441.webp"},{"word":"淡紅色","image":"images/0442.webp"},{"word":"收穫","image":"images/0443.webp"},{"word":"迎接","image":"images/0444.webp"},{"word":"一幅","image":"images/0445.webp"},{"word":"相伴","image":"images/0446.webp"}]},{"lesson":2,"title":"奶奶的排骨粥","words":[{"word":"汽車","image":"images/0447.webp"},{"word":"排骨粥","image":"images/0448.webp"},{"word":"入口即化","image":"images/0449.webp"},{"word":"青菜","image":"images/0450.webp"},{"word":"牙齒","image":"images/0451.webp"},{"word":"餐桌","image":"images/0452.webp"},{"word":"矯正","image":"images/0453.webp"},{"word":"彷彿","image":"images/0454.webp"},{"word":"濃濃的","image":"images/0455.webp"}]},{"lesson":3,"title":"充滿希望的五味屋","words":[{"word":"花蓮","image":"images/0456.webp"},{"word":"日式","image":"images/0457.webp"},{"word":"熱心人士","image":"images/0458.webp"},{"word":"拆除","image":"images/0459.webp"},{"word":"民國","image":"images/0460.webp"},{"word":"志工","image":"images/0461.webp"},{"word":"獲得","image":"images/0462.webp"},{"word":"態度","image":"images/0463.webp"},{"word":"參與","image":"images/0464.webp"},{"word":"支持","image":"images/0465.webp"},{"word":"未來","image":"images/0466.webp"}]},{"lesson":4,"title":"玉山之歌","words":[{"word":"淺淺","image":"images/0467.webp"},{"word":"搧風","image":"images/0468.webp"},{"word":"針葉","image":"images/0469.webp"},{"word":"縫著","image":"images/0470.webp"},{"word":"島嶼","image":"images/0471.webp"},{"word":"峰頂","image":"images/0472.webp"},{"word":"領受","image":"images/0473.webp"},{"word":"吹拂","image":"images/0474.webp"},{"word":"頑皮","image":"images/0475.webp"},{"word":"吹奏","image":"images/0476.webp"},{"word":"樂曲","image":"images/0477.webp"},{"word":"聆聽","image":"images/0478.webp"},{"word":"翻唱","image":"images/0479.webp"}]},{"lesson":5,"title":"高舉臺灣之光","words":[{"word":"困難","image":"images/0480.webp"},{"word":"舉重","image":"images/0481.webp"},{"word":"挑戰","image":"images/0482.webp"},{"word":"爭光","image":"images/0483.webp"},{"word":"佩服","image":"images/0484.webp"},{"word":"公斤","image":"images/0485.webp"},{"word":"世界紀錄","image":"images/0486.webp"},{"word":"震驚","image":"images/0487.webp"},{"word":"竭盡全力","image":"images/0488.webp"},{"word":"放棄","image":"images/0489.webp"},{"word":"過程","image":"images/0490.webp"},{"word":"驕傲","image":"images/0491.webp"}]},{"lesson":6,"title":"臺灣的驕傲","words":[{"word":"公尺","image":"images/0492.webp"},{"word":"亞洲","image":"images/0493.webp"},{"word":"跨過","image":"images/0494.webp"},{"word":"鋼鐵","image":"images/0495.webp"},{"word":"保護","image":"images/0496.webp"},{"word":"紙鈔","image":"images/0497.webp"},{"word":"仍是","image":"images/0498.webp"},{"word":"地標","image":"images/0499.webp"},{"word":"金融","image":"images/0500.webp"},{"word":"仰望","image":"images/0501.webp"},{"word":"內部","image":"images/0502.webp"},{"word":"俯視","image":"images/0503.webp"},{"word":"煙火","image":"images/0504.webp"}]},{"lesson":7,"title":"到此「藝」遊","words":[{"word":"戶外教育","image":"images/0505.webp"},{"word":"晴朗","image":"images/0506.webp"},{"word":"陶器","image":"images/0507.webp"},{"word":"目不轉睛","image":"images/0508.webp"},{"word":"光芒","image":"images/0509.webp"},{"word":"流連忘返","image":"images/0510.webp"},{"word":"劇場","image":"images/0511.webp"},{"word":"翻跟斗","image":"images/0512.webp"},{"word":"鋼索","image":"images/0513.webp"},{"word":"不禁","image":"images/0514.webp"},{"word":"渡船頭","image":"images/0515.webp"},{"word":"紀念品","image":"images/0516.webp"},{"word":"捏麵人","image":"images/0517.webp"},{"word":"傳統","image":"images/0518.webp"},{"word":"值得","image":"images/0519.webp"}]},{"lesson":8,"title":"四季的頭髮","words":[{"word":"陣陣","image":"images/0520.webp"},{"word":"眼眶","image":"images/0521.webp"},{"word":"臉龐","image":"images/0522.webp"},{"word":"冷絲絲","image":"images/0523.webp"},{"word":"滑雪板","image":"images/0524.webp"},{"word":"辮子","image":"images/0525.webp"},{"word":"一散千里","image":"images/0526.webp"}]},{"lesson":9,"title":"阿白觀察記","words":[{"word":"急促","image":"images/0527.webp"},{"word":"振動","image":"images/0528.webp"},{"word":"碎步","image":"images/0529.webp"},{"word":"舞者","image":"images/0530.webp"},{"word":"求偶","image":"images/0531.webp"},{"word":"黃褐色","image":"images/0532.webp"},{"word":"巧克力色","image":"images/0533.webp"},{"word":"塑膠","image":"images/0534.webp"},{"word":"繞圈","image":"images/0535.webp"},{"word":"雷池","image":"images/0536.webp"},{"word":"招牌","image":"images/0537.webp"},{"word":"豐滿","image":"images/0538.webp"},{"word":"擾人","image":"images/0539.webp"}]},{"lesson":10,"title":"老鼠嫁女兒","words":[{"word":"鼠妞","image":"images/0540.webp"},{"word":"鼠郎","image":"images/0541.webp"},{"word":"丈夫","image":"images/0542.webp"},{"word":"鬧哄哄","image":"images/0543.webp"},{"word":"害羞","image":"images/0544.webp"},{"word":"招架不住","image":"images/0545.webp"},{"word":"初三","image":"images/0546.webp"},{"word":"既然","image":"images/0547.webp"},{"word":"花轎","image":"images/0548.webp"},{"word":"隊伍","image":"images/0549.webp"}]},{"lesson":11,"title":"豆粥婆婆","words":[{"word":"婆婆","image":"images/0550.webp"},{"word":"齒頰留香","image":"images/0551.webp"},{"word":"陰森森","image":"images/0552.webp"},{"word":"面無血色","image":"images/0553.webp"},{"word":"苦苦哀求","image":"images/0554.webp"},{"word":"品嘗","image":"images/0555.webp"},{"word":"草蓆","image":"images/0556.webp"},{"word":"栗子","image":"images/0557.webp"},{"word":"藍蟹","image":"images/0558.webp"},{"word":"水缸","image":"images/0559.webp"},{"word":"黑漆漆","image":"images/0560.webp"},{"word":"黏答答","image":"images/0561.webp"},{"word":"好痛","image":"images/0562.webp"},{"word":"拚命","image":"images/0563.webp"}]},{"lesson":12,"title":"戴斗笠的地藏","words":[{"word":"貧苦","image":"images/0564.webp"},{"word":"夫妻","image":"images/0565.webp"},{"word":"白茫茫","image":"images/0566.webp"},{"word":"打算","image":"images/0567.webp"},{"word":"祈求","image":"images/0568.webp"},{"word":"繼續","image":"images/0569.webp"},{"word":"便宜","image":"images/0570.webp"},{"word":"耐用","image":"images/0571.webp"},{"word":"離開","image":"images/0572.webp"},{"word":"傍晚","image":"images/0573.webp"},{"word":"隱約","image":"images/0574.webp"},{"word":"笑納","image":"images/0575.webp"},{"word":"漸漸","image":"images/0576.webp"}]}],"5":[{"lesson":1,"title":"幸福筆記本","words":[{"word":"淨灘","image":"images/0577.webp"},{"word":"某天","image":"images/0578.webp"},{"word":"年邁","image":"images/0579.webp"},{"word":"疲累","image":"images/0580.webp"},{"word":"一擁而上","image":"images/0581.webp"},{"word":"灌注","image":"images/0582.webp"},{"word":"疲倦","image":"images/0583.webp"},{"word":"感恩","image":"images/0584.webp"},{"word":"遇上","image":"images/0585.webp"},{"word":"擦痕","image":"images/0586.webp"},{"word":"賠償","image":"images/0587.webp"},{"word":"焦急","image":"images/0588.webp"},{"word":"謹慎","image":"images/0589.webp"},{"word":"比較","image":"images/0590.webp"}]},{"lesson":2,"title":"做人做事做長久","words":[{"word":"師傅","image":"images/0591.webp"},{"word":"延長線","image":"images/0592.webp"},{"word":"豐富","image":"images/0593.webp"},{"word":"平穩","image":"images/0594.webp"},{"word":"熟練","image":"images/0595.webp"},{"word":"準確","image":"images/0596.webp"},{"word":"掃把","image":"images/0597.webp"},{"word":"服務","image":"images/0598.webp"},{"word":"讚美","image":"images/0599.webp"},{"word":"口碑","image":"images/0600.webp"},{"word":"業績","image":"images/0601.webp"},{"word":"保障","image":"images/0602.webp"},{"word":"效率","image":"images/0603.webp"},{"word":"內涵","image":"images/0604.webp"},{"word":"預見","image":"images/0605.webp"}]},{"lesson":3,"title":"孔雀錯了","words":[{"word":"評語","image":"images/0606.webp"},{"word":"索性","image":"images/0607.webp"},{"word":"考卷","image":"images/0608.webp"},{"word":"清楚","image":"images/0609.webp"},{"word":"張燈結綵","image":"images/0610.webp"},{"word":"橡皮擦","image":"images/0611.webp"},{"word":"糊里糊塗","image":"images/0612.webp"},{"word":"拼音","image":"images/0613.webp"},{"word":"眉清目秀","image":"images/0614.webp"},{"word":"妒忌","image":"images/0615.webp"},{"word":"愛惜","image":"images/0616.webp"},{"word":"慈祥","image":"images/0617.webp"},{"word":"慚愧","image":"images/0618.webp"}]},{"lesson":4,"title":"特別的海","words":[{"word":"乳白色","image":"images/0619.webp"},{"word":"渲染","image":"images/0620.webp"},{"word":"臭美","image":"images/0621.webp"},{"word":"滲入","image":"images/0622.webp"},{"word":"岩漿","image":"images/0623.webp"},{"word":"熱泉","image":"images/0624.webp"},{"word":"產生","image":"images/0625.webp"},{"word":"煙囪","image":"images/0626.webp"},{"word":"排列","image":"images/0627.webp"},{"word":"星羅棋布","image":"images/0628.webp"},{"word":"閃耀","image":"images/0629.webp"},{"word":"螢光","image":"images/0630.webp"},{"word":"目眩神迷","image":"images/0631.webp"},{"word":"關係","image":"images/0632.webp"},{"word":"漲潮","image":"images/0633.webp"},{"word":"特殊","image":"images/0634.webp"},{"word":"呈現","image":"images/0635.webp"},{"word":"面貌","image":"images/0636.webp"}]},{"lesson":5,"title":"漫遊花東","words":[{"word":"行駛","image":"images/0637.webp"},{"word":"陡峭","image":"images/0638.webp"},{"word":"蕾絲","image":"images/0639.webp"},{"word":"斷崖","image":"images/0640.webp"},{"word":"躍動","image":"images/0641.webp"},{"word":"凹凸不平","image":"images/0642.webp"},{"word":"坑洞","image":"images/0643.webp"},{"word":"鬼斧神工","image":"images/0644.webp"},{"word":"氣勢雄偉","image":"images/0645.webp"},{"word":"臨海","image":"images/0646.webp"},{"word":"花東縱谷","image":"images/0647.webp"},{"word":"稻米","image":"images/0648.webp"},{"word":"黃澄澄","image":"images/0649.webp"},{"word":"搖曳","image":"images/0650.webp"},{"word":"醉心","image":"images/0651.webp"}]},{"lesson":6,"title":"護送螃蟹過馬路","words":[{"word":"綻放","image":"images/0652.webp"},{"word":"目不暇給","image":"images/0653.webp"},{"word":"螃蟹","image":"images/0654.webp"},{"word":"似乎","image":"images/0655.webp"},{"word":"召喚","image":"images/0656.webp"},{"word":"水溝","image":"images/0657.webp"},{"word":"緩緩","image":"images/0658.webp"},{"word":"腹部","image":"images/0659.webp"},{"word":"浸溼","image":"images/0660.webp"},{"word":"陸蟹","image":"images/0661.webp"},{"word":"繁殖","image":"images/0662.webp"},{"word":"愈加","image":"images/0663.webp"},{"word":"悲劇","image":"images/0664.webp"},{"word":"顯得","image":"images/0665.webp"},{"word":"阻斷","image":"images/0666.webp"},{"word":"孵育","image":"images/0667.webp"},{"word":"歷盡","image":"images/0668.webp"}]},{"lesson":7,"title":"高第的魔法建築","words":[{"word":"設計","image":"images/0669.webp"},{"word":"圓弧","image":"images/0670.webp"},{"word":"鐵欄杆","image":"images/0671.webp"},{"word":"一棟","image":"images/0672.webp"},{"word":"磁磚","image":"images/0673.webp"},{"word":"鱗片","image":"images/0674.webp"},{"word":"薑餅屋","image":"images/0675.webp"},{"word":"糖霜","image":"images/0676.webp"},{"word":"張牙舞爪","image":"images/0677.webp"},{"word":"聖家堂","image":"images/0678.webp"},{"word":"天際","image":"images/0679.webp"},{"word":"目瞪口呆","image":"images/0680.webp"},{"word":"彩繪玻璃","image":"images/0681.webp"},{"word":"世界遺產","image":"images/0682.webp"},{"word":"投入","image":"images/0683.webp"},{"word":"堅持","image":"images/0684.webp"}]},{"lesson":8,"title":"嘗嘗我的家鄉味","words":[{"word":"家鄉味","image":"images/0685.webp"},{"word":"相撲","image":"images/0686.webp"},{"word":"鮭魚子","image":"images/0687.webp"},{"word":"山葵","image":"images/0688.webp"},{"word":"稠稠","image":"images/0689.webp"},{"word":"旋律","image":"images/0690.webp"},{"word":"麥餅","image":"images/0691.webp"},{"word":"硬是","image":"images/0692.webp"},{"word":"扁扁","image":"images/0693.webp"},{"word":"抗議","image":"images/0694.webp"},{"word":"拉筋","image":"images/0695.webp"},{"word":"辣椒","image":"images/0696.webp"},{"word":"大蒜","image":"images/0697.webp"},{"word":"疊羅漢","image":"images/0698.webp"},{"word":"蓋子","image":"images/0699.webp"}]},{"lesson":9,"title":"小小力量將世界照亮","words":[{"word":"一股","image":"images/0700.webp"},{"word":"藉由","image":"images/0701.webp"},{"word":"探訪","image":"images/0702.webp"},{"word":"購買","image":"images/0703.webp"},{"word":"火車票","image":"images/0704.webp"},{"word":"售票機","image":"images/0705.webp"},{"word":"協助","image":"images/0706.webp"},{"word":"翻譯","image":"images/0707.webp"},{"word":"鐵路局","image":"images/0708.webp"},{"word":"死亡","image":"images/0709.webp"},{"word":"捐款","image":"images/0710.webp"},{"word":"開挖","image":"images/0711.webp"},{"word":"賺錢","image":"images/0712.webp"},{"word":"鄰居","image":"images/0713.webp"},{"word":"加幣","image":"images/0714.webp"},{"word":"不夠","image":"images/0715.webp"},{"word":"基金會","image":"images/0716.webp"},{"word":"付諸實行","image":"images/0717.webp"}]},{"lesson":10,"title":"男生說，女生說","words":[{"word":"多管閒事","image":"images/0718.webp"},{"word":"究竟","image":"images/0719.webp"},{"word":"陣營","image":"images/0720.webp"},{"word":"擔心","image":"images/0721.webp"},{"word":"鬧彆扭","image":"images/0722.webp"},{"word":"規勸","image":"images/0723.webp"},{"word":"記仇","image":"images/0724.webp"},{"word":"討論","image":"images/0725.webp"},{"word":"一鍋","image":"images/0726.webp"},{"word":"聯繫","image":"images/0727.webp"},{"word":"互相","image":"images/0728.webp"},{"word":"情誼","image":"images/0729.webp"},{"word":"畢業","image":"images/0730.webp"},{"word":"音訊","image":"images/0731.webp"},{"word":"光明磊落","image":"images/0732.webp"}]},{"lesson":11,"title":"耶誕禮物","words":[{"word":"瀑布","image":"images/0733.webp"},{"word":"財富","image":"images/0734.webp"},{"word":"炫耀","image":"images/0735.webp"},{"word":"黯然失色","image":"images/0736.webp"},{"word":"金錶","image":"images/0737.webp"},{"word":"守衛","image":"images/0738.webp"},{"word":"吹鬍子","image":"images/0739.webp"},{"word":"輕盈","image":"images/0740.webp"},{"word":"飛逝","image":"images/0741.webp"},{"word":"百貨公司","image":"images/0742.webp"},{"word":"禱告","image":"images/0743.webp"},{"word":"上帝","image":"images/0744.webp"},{"word":"驚訝","image":"images/0745.webp"},{"word":"恍然大悟","image":"images/0746.webp"},{"word":"昂貴","image":"images/0747.webp"}]},{"lesson":12,"title":"漫遊詩情","words":[{"word":"鳥鳴澗","image":"images/0748.webp"},{"word":"桂花","image":"images/0749.webp"},{"word":"幽靜","image":"images/0750.webp"},{"word":"繚繞","image":"images/0751.webp"},{"word":"描寫","image":"images/0752.webp"},{"word":"敏銳","image":"images/0753.webp"},{"word":"白帝城","image":"images/0754.webp"},{"word":"猿聲","image":"images/0755.webp"},{"word":"輕舟","image":"images/0756.webp"},{"word":"獲赦","image":"images/0757.webp"},{"word":"歸心似箭","image":"images/0758.webp"}]}],"6":[{"lesson":1,"title":"在天晴了的時候","words":[{"word":"涼爽","image":"images/0759.webp"},{"word":"塵垢","image":"images/0760.webp"},{"word":"鳳蝶","image":"images/0761.webp"},{"word":"書頁","image":"images/0762.webp"},{"word":"陰霾","image":"images/0763.webp"},{"word":"暈皺","image":"images/0764.webp"},{"word":"腳跡","image":"images/0765.webp"}]},{"lesson":2,"title":"珍珠鳥","words":[{"word":"栽種","image":"images/0766.webp"},{"word":"茂盛","image":"images/0767.webp"},{"word":"藤蔓","image":"images/0768.webp"},{"word":"掀開","image":"images/0769.webp"},{"word":"熟悉","image":"images/0770.webp"},{"word":"以免","image":"images/0771.webp"},{"word":"縫隙","image":"images/0772.webp"},{"word":"尚未","image":"images/0773.webp"},{"word":"稿紙","image":"images/0774.webp"},{"word":"顫動","image":"images/0775.webp"},{"word":"天色入暮","image":"images/0776.webp"},{"word":"絨毛","image":"images/0777.webp"},{"word":"流瀉","image":"images/0778.webp"},{"word":"信賴","image":"images/0779.webp"}]},{"lesson":3,"title":"客至","words":[{"word":"蓬門","image":"images/0780.webp"},{"word":"盤飧","image":"images/0781.webp"},{"word":"兼味","image":"images/0782.webp"},{"word":"樽酒","image":"images/0783.webp"},{"word":"舊醅","image":"images/0784.webp"},{"word":"簡陋","image":"images/0785.webp"},{"word":"城鎮","image":"images/0786.webp"},{"word":"過濾","image":"images/0787.webp"},{"word":"潺潺","image":"images/0788.webp"},{"word":"籬笆","image":"images/0789.webp"},{"word":"孤寂","image":"images/0790.webp"},{"word":"鋪陳","image":"images/0791.webp"}]},{"lesson":4,"title":"贏得喝采的輸家","words":[{"word":"運動衫","image":"images/0792.webp"},{"word":"肌膚","image":"images/0793.webp"},{"word":"沸騰","image":"images/0794.webp"},{"word":"兀自","image":"images/0795.webp"},{"word":"唯一","image":"images/0796.webp"},{"word":"後腦勺","image":"images/0797.webp"},{"word":"吶喊","image":"images/0798.webp"},{"word":"握拳","image":"images/0799.webp"},{"word":"抵達","image":"images/0800.webp"},{"word":"設置","image":"images/0801.webp"},{"word":"頒獎","image":"images/0802.webp"},{"word":"屬於","image":"images/0803.webp"},{"word":"榮耀","image":"images/0804.webp"},{"word":"搞錯","image":"images/0805.webp"},{"word":"黝黑","image":"images/0806.webp"}]},{"lesson":5,"title":"哇！原來如此","words":[{"word":"載歌載舞","image":"images/0807.webp"},{"word":"助益","image":"images/0808.webp"},{"word":"監聽","image":"images/0809.webp"},{"word":"噪音","image":"images/0810.webp"},{"word":"避免","image":"images/0811.webp"},{"word":"迅速","image":"images/0812.webp"},{"word":"撲滅","image":"images/0813.webp"},{"word":"救援","image":"images/0814.webp"},{"word":"液體","image":"images/0815.webp"},{"word":"腐蝕","image":"images/0816.webp"},{"word":"接觸","image":"images/0817.webp"},{"word":"承受","image":"images/0818.webp"},{"word":"陌生","image":"images/0819.webp"},{"word":"拍攝","image":"images/0820.webp"},{"word":"檔案","image":"images/0821.webp"},{"word":"大海撈針","image":"images/0822.webp"},{"word":"註明","image":"images/0823.webp"}]},{"lesson":6,"title":"登月先鋒","words":[{"word":"登月小艇","image":"images/0824.webp"},{"word":"劃破","image":"images/0825.webp"},{"word":"荒涼","image":"images/0826.webp"},{"word":"無垠","image":"images/0827.webp"},{"word":"宇宙","image":"images/0828.webp"},{"word":"不朽","image":"images/0829.webp"},{"word":"雜誌","image":"images/0830.webp"},{"word":"一系列","image":"images/0831.webp"},{"word":"訓練","image":"images/0832.webp"},{"word":"機械","image":"images/0833.webp"},{"word":"指揮艙","image":"images/0834.webp"},{"word":"駕駛","image":"images/0835.webp"},{"word":"凌晨","image":"images/0836.webp"},{"word":"隕石坑","image":"images/0837.webp"},{"word":"極目遠眺","image":"images/0838.webp"},{"word":"燦爛奪目","image":"images/0839.webp"},{"word":"遠征","image":"images/0840.webp"}]},{"lesson":7,"title":"明智的抉擇","words":[{"word":"勞心","image":"images/0841.webp"},{"word":"抉擇","image":"images/0842.webp"},{"word":"跆拳道","image":"images/0843.webp"},{"word":"抽空","image":"images/0844.webp"},{"word":"叢書","image":"images/0845.webp"},{"word":"步履","image":"images/0846.webp"},{"word":"蹣跚","image":"images/0847.webp"},{"word":"土壤","image":"images/0848.webp"},{"word":"花苞","image":"images/0849.webp"},{"word":"新芽","image":"images/0850.webp"},{"word":"衡量","image":"images/0851.webp"},{"word":"維持","image":"images/0852.webp"},{"word":"犧牲","image":"images/0853.webp"}]},{"lesson":8,"title":"飢渴好「火」伴","words":[{"word":"自怨自艾","image":"images/0854.webp"},{"word":"手臂","image":"images/0855.webp"},{"word":"火焰","image":"images/0856.webp"},{"word":"熄滅","image":"images/0857.webp"},{"word":"苦惱","image":"images/0858.webp"},{"word":"跌坐","image":"images/0859.webp"},{"word":"毛鬚","image":"images/0860.webp"},{"word":"剝開","image":"images/0861.webp"},{"word":"竄入","image":"images/0862.webp"},{"word":"瞬間","image":"images/0863.webp"},{"word":"頹然","image":"images/0864.webp"},{"word":"熾熱","image":"images/0865.webp"},{"word":"飢渴","image":"images/0866.webp"},{"word":"裊裊","image":"images/0867.webp"},{"word":"思緒","image":"images/0868.webp"}]},{"lesson":9,"title":"火燒連環船","words":[{"word":"懸殊","image":"images/0869.webp"},{"word":"以寡擊眾","image":"images/0870.webp"},{"word":"勃然大怒","image":"images/0871.webp"},{"word":"軍棍","image":"images/0872.webp"},{"word":"軍糧","image":"images/0873.webp"},{"word":"顛簸","image":"images/0874.webp"},{"word":"獻計","image":"images/0875.webp"},{"word":"策士","image":"images/0876.webp"},{"word":"否則","image":"images/0877.webp"},{"word":"只欠東風","image":"images/0878.webp"},{"word":"江面","image":"images/0879.webp"},{"word":"瀰漫","image":"images/0880.webp"},{"word":"倉皇","image":"images/0881.webp"},{"word":"鞏固","image":"images/0882.webp"},{"word":"三足鼎立","image":"images/0883.webp"}]},{"lesson":10,"title":"戲術","words":[{"word":"傾注","image":"images/0884.webp"},{"word":"頃刻","image":"images/0885.webp"},{"word":"墊子","image":"images/0886.webp"},{"word":"重複","image":"images/0887.webp"},{"word":"空蕩蕩","image":"images/0888.webp"},{"word":"勾起","image":"images/0889.webp"},{"word":"篇幅","image":"images/0890.webp"},{"word":"鉅細靡遺","image":"images/0891.webp"},{"word":"嘖嘖稱奇","image":"images/0892.webp"},{"word":"陳述","image":"images/0893.webp"},{"word":"開鑼","image":"images/0894.webp"},{"word":"俐落","image":"images/0895.webp"},{"word":"詫異","image":"images/0896.webp"},{"word":"變幻莫測","image":"images/0897.webp"}]},{"lesson":11,"title":"紀念照","words":[{"word":"斥責","image":"images/0898.webp"},{"word":"嚴肅","image":"images/0899.webp"},{"word":"一遍","image":"images/0900.webp"},{"word":"玄關","image":"images/0901.webp"},{"word":"青春痘","image":"images/0902.webp"},{"word":"紅腫","image":"images/0903.webp"},{"word":"央求","image":"images/0904.webp"},{"word":"庭院","image":"images/0905.webp"},{"word":"家徽","image":"images/0906.webp"},{"word":"袖口","image":"images/0907.webp"},{"word":"鼻涕","image":"images/0908.webp"},{"word":"鎂光燈","image":"images/0909.webp"},{"word":"泛黃","image":"images/0910.webp"},{"word":"枇杷","image":"images/0911.webp"}]},{"lesson":12,"title":"少年筆耕","words":[{"word":"拮据","image":"images/0912.webp"},{"word":"抄寫","image":"images/0913.webp"},{"word":"躡手躡腳","image":"images/0914.webp"},{"word":"模仿","image":"images/0915.webp"},{"word":"昨晚","image":"images/0916.webp"},{"word":"辯解","image":"images/0917.webp"},{"word":"疲憊","image":"images/0918.webp"},{"word":"煎熬","image":"images/0919.webp"},{"word":"消瘦","image":"images/0920.webp"},{"word":"徒然","image":"images/0921.webp"},{"word":"懊悔","image":"images/0922.webp"},{"word":"啜泣","image":"images/0923.webp"},{"word":"氣喘吁吁","image":"images/0924.webp"},{"word":"撫摸","image":"images/0925.webp"},{"word":"酣睡","image":"images/0926.webp"}]}]},"康軒":{"1":[{"lesson":1,"title":"拍拍手","words":[{"word":"拍手","image":"images/0927.webp"}]},{"lesson":2,"title":"這是誰的","words":[{"word":"一個","image":"images/0928.webp"}]},{"lesson":3,"title":"秋千","words":[{"word":"秋千","image":"images/0929.webp"},{"word":"高山","image":"images/0930.webp"},{"word":"大海","image":"images/0931.webp"},{"word":"好朋友","image":"images/0932.webp"},{"word":"我們","image":"images/0933.webp"},{"word":"一起","image":"images/0934.webp"}]},{"lesson":4,"title":"大個子，小個子","words":[{"word":"個子","image":"images/0935.webp"},{"word":"上課","image":"images/0936.webp"},{"word":"青蛙","image":"images/0937.webp"},{"word":"開心","image":"images/0938.webp"}]},{"lesson":5,"title":"比一比","words":[{"word":"門外","image":"images/0939.webp"},{"word":"什麼","image":"images/0940.webp"},{"word":"不同","image":"images/0941.webp"},{"word":"早上","image":"images/0942.webp"},{"word":"晚上","image":"images/0943.webp"},{"word":"王子","image":"images/0944.webp"},{"word":"主人","image":"images/0945.webp"}]},{"lesson":6,"title":"小路","words":[{"word":"小路","image":"images/0946.webp"},{"word":"白花","image":"images/0947.webp"},{"word":"紅花","image":"images/0948.webp"},{"word":"一頭","image":"images/0949.webp"}]}],"2":[{"lesson":1,"title":"新學年新希望","words":[{"word":"學年","image":"images/0950.webp"},{"word":"希望","image":"images/0951.webp"},{"word":"位子","image":"images/0952.webp"},{"word":"課本","image":"images/0953.webp"},{"word":"淡淡","image":"images/0954.webp"},{"word":"書香","image":"images/0955.webp"},{"word":"老師","image":"images/0956.webp"},{"word":"以前","image":"images/0957.webp"},{"word":"大聲","image":"images/0958.webp"},{"word":"成為","image":"images/0959.webp"},{"word":"故事","image":"images/0960.webp"},{"word":"用力","image":"images/0961.webp"},{"word":"現在","image":"images/0962.webp"}]},{"lesson":2,"title":"一起做早餐","words":[{"word":"早餐","image":"images/0963.webp"},{"word":"全家","image":"images/0964.webp"},{"word":"番茄","image":"images/0965.webp"},{"word":"輪子","image":"images/0966.webp"},{"word":"起司","image":"images/0967.webp"},{"word":"吐司","image":"images/0968.webp"},{"word":"四四方方","image":"images/0969.webp"},{"word":"城堡","image":"images/0970.webp"},{"word":"接著","image":"images/0971.webp"},{"word":"番茄醬","image":"images/0972.webp"},{"word":"笑臉","image":"images/0973.webp"}]},{"lesson":3,"title":"走過小巷","words":[{"word":"叔叔","image":"images/0974.webp"},{"word":"捧花","image":"images/0975.webp"},{"word":"蝴蝶","image":"images/0976.webp"},{"word":"新娘","image":"images/0977.webp"},{"word":"彩筆","image":"images/0978.webp"},{"word":"打扮","image":"images/0979.webp"},{"word":"模樣","image":"images/0980.webp"},{"word":"美麗","image":"images/0981.webp"}]},{"lesson":4,"title":"運動會","words":[{"word":"運動會","image":"images/0982.webp"},{"word":"熱鬧","image":"images/0983.webp"},{"word":"大會舞","image":"images/0984.webp"},{"word":"笑容","image":"images/0985.webp"},{"word":"跑步","image":"images/0986.webp"},{"word":"比賽","image":"images/0987.webp"},{"word":"汗水","image":"images/0988.webp"},{"word":"協力","image":"images/0989.webp"},{"word":"拔河","image":"images/0990.webp"},{"word":"力氣","image":"images/0991.webp"},{"word":"最後","image":"images/0992.webp"}]},{"lesson":5,"title":"坐竹籃船","words":[{"word":"家鄉","image":"images/0993.webp"},{"word":"越南","image":"images/0994.webp"},{"word":"暑假","image":"images/0995.webp"},{"word":"碗公","image":"images/0996.webp"},{"word":"划船","image":"images/0997.webp"},{"word":"轉動","image":"images/0998.webp"},{"word":"一邊","image":"images/0999.webp"},{"word":"叫好","image":"images/1000.webp"},{"word":"原本","image":"images/1001.webp"},{"word":"近海","image":"images/1002.webp"},{"word":"捕魚","image":"images/1003.webp"},{"word":"活動","image":"images/1004.webp"},{"word":"認識","image":"images/1005.webp"}]},{"lesson":6,"title":"小鎮的柿餅節","words":[{"word":"小鎮","image":"images/1006.webp"},{"word":"柿餅節","image":"images/1007.webp"},{"word":"新埔","image":"images/1008.webp"},{"word":"因此","image":"images/1009.webp"},{"word":"走進","image":"images/1010.webp"},{"word":"金黃色","image":"images/1011.webp"},{"word":"可愛","image":"images/1012.webp"},{"word":"風乾","image":"images/1013.webp"},{"word":"遊客","image":"images/1014.webp"},{"word":"親朋好友","image":"images/1015.webp"},{"word":"如意","image":"images/1016.webp"}]},{"lesson":7,"title":"國王的新衣裳","words":[{"word":"衣裳","image":"images/1017.webp"},{"word":"簡單","image":"images/1018.webp"},{"word":"聰明","image":"images/1019.webp"},{"word":"大臣","image":"images/1020.webp"},{"word":"不敢","image":"images/1021.webp"},{"word":"東西","image":"images/1022.webp"},{"word":"慌張","image":"images/1023.webp"},{"word":"一直","image":"images/1024.webp"},{"word":"大街","image":"images/1025.webp"},{"word":"滿街","image":"images/1026.webp"},{"word":"左思右想","image":"images/1027.webp"}]},{"lesson":8,"title":"「聰明」的小熊","words":[{"word":"口渴","image":"images/1028.webp"},{"word":"烏鴉","image":"images/1029.webp"},{"word":"瓶子","image":"images/1030.webp"},{"word":"方法","image":"images/1031.webp"},{"word":"森林","image":"images/1032.webp"},{"word":"動物","image":"images/1033.webp"},{"word":"旅行","image":"images/1034.webp"},{"word":"中午","image":"images/1035.webp"},{"word":"許多","image":"images/1036.webp"},{"word":"石頭","image":"images/1037.webp"},{"word":"難道","image":"images/1038.webp"},{"word":"但是","image":"images/1039.webp"}]},{"lesson":9,"title":"大象有多重？","words":[{"word":"大象","image":"images/1040.webp"},{"word":"曹操","image":"images/1041.webp"},{"word":"粗大","image":"images/1042.webp"},{"word":"柱子","image":"images/1043.webp"},{"word":"部分","image":"images/1044.webp"},{"word":"搖頭","image":"images/1045.webp"},{"word":"曹沖","image":"images/1046.webp"},{"word":"首先","image":"images/1047.webp"},{"word":"下沉","image":"images/1048.webp"},{"word":"多少","image":"images/1049.webp"},{"word":"然後","image":"images/1050.webp"},{"word":"年紀","image":"images/1051.webp"},{"word":"竟然","image":"images/1052.webp"}]},{"lesson":10,"title":"新年快樂","words":[{"word":"雪梨","image":"images/1053.webp"},{"word":"冬天","image":"images/1054.webp"},{"word":"臺灣","image":"images/1055.webp"},{"word":"季節","image":"images/1056.webp"},{"word":"相反","image":"images/1057.webp"},{"word":"煙火","image":"images/1058.webp"},{"word":"等待","image":"images/1059.webp"},{"word":"綻放","image":"images/1060.webp"},{"word":"雖然","image":"images/1061.webp"},{"word":"春節","image":"images/1062.webp"},{"word":"年貨","image":"images/1063.webp"},{"word":"期待","image":"images/1064.webp"},{"word":"年夜飯","image":"images/1065.webp"}]},{"lesson":11,"title":"遠方來的黑皮","words":[{"word":"黑皮","image":"images/1066.webp"},{"word":"面具","image":"images/1067.webp"},{"word":"舞者","image":"images/1068.webp"},{"word":"海洋","image":"images/1069.webp"},{"word":"寒冷","image":"images/1070.webp"},{"word":"北方","image":"images/1071.webp"},{"word":"沙子","image":"images/1072.webp"},{"word":"著急","image":"images/1073.webp"},{"word":"衣服","image":"images/1074.webp"},{"word":"翅膀","image":"images/1075.webp"},{"word":"充滿","image":"images/1076.webp"},{"word":"思念","image":"images/1077.webp"}]},{"lesson":12,"title":"我愛冬天","words":[{"word":"牠們","image":"images/1078.webp"},{"word":"圓鼓鼓","image":"images/1079.webp"},{"word":"熱絡","image":"images/1080.webp"},{"word":"聊天","image":"images/1081.webp"},{"word":"欣喜","image":"images/1082.webp"},{"word":"發現","image":"images/1083.webp"},{"word":"居然","image":"images/1084.webp"},{"word":"冒煙","image":"images/1085.webp"},{"word":"笑咪咪","image":"images/1086.webp"},{"word":"幸福","image":"images/1087.webp"},{"word":"團聚","image":"images/1088.webp"},{"word":"愉快","image":"images/1089.webp"},{"word":"火鍋","image":"images/1090.webp"},{"word":"美妙","image":"images/1091.webp"}]}],"3":[{"lesson":1,"title":"字的小旅行","words":[{"word":"航行","image":"images/1092.webp"},{"word":"忌妒","image":"images/1093.webp"},{"word":"消失","image":"images/1094.webp"}]},{"lesson":2,"title":"妙故事點點名","words":[{"word":"歪打正著","image":"images/1095.webp"},{"word":"窗戶","image":"images/1096.webp"},{"word":"霧裡看花","image":"images/1097.webp"},{"word":"點名","image":"images/1098.webp"},{"word":"黑板","image":"images/1099.webp"},{"word":"答案","image":"images/1100.webp"},{"word":"專心","image":"images/1101.webp"},{"word":"收穫","image":"images/1102.webp"},{"word":"比賽","image":"images/1103.webp"},{"word":"晃動","image":"images/1104.webp"},{"word":"已經","image":"images/1105.webp"},{"word":"手忙腳亂","image":"images/1106.webp"},{"word":"雨傘","image":"images/1107.webp"},{"word":"飛也似的","image":"images/1108.webp"},{"word":"喊叫","image":"images/1109.webp"}]},{"lesson":3,"title":"繞口令村","words":[{"word":"由於","image":"images/1110.webp"},{"word":"暴風雨","image":"images/1111.webp"},{"word":"迷失","image":"images/1112.webp"},{"word":"上岸","image":"images/1113.webp"},{"word":"老闆","image":"images/1114.webp"},{"word":"飛機","image":"images/1115.webp"},{"word":"用料","image":"images/1116.webp"},{"word":"實在","image":"images/1117.webp"},{"word":"獅子","image":"images/1118.webp"},{"word":"繞口令","image":"images/1119.webp"},{"word":"停留","image":"images/1120.webp"},{"word":"參觀","image":"images/1121.webp"}]},{"lesson":4,"title":"小丑魚和海葵","words":[{"word":"海葵","image":"images/1122.webp"},{"word":"小丑魚","image":"images/1123.webp"},{"word":"擺動","image":"images/1124.webp"},{"word":"露出","image":"images/1125.webp"},{"word":"不懷好意","image":"images/1126.webp"},{"word":"觸手","image":"images/1127.webp"},{"word":"欺負","image":"images/1128.webp"},{"word":"感動","image":"images/1129.webp"},{"word":"遇到","image":"images/1130.webp"},{"word":"危險","image":"images/1131.webp"}]},{"lesson":5,"title":"飛舞的絲帶","words":[{"word":"練習","image":"images/1132.webp"},{"word":"努力","image":"images/1133.webp"},{"word":"指導","image":"images/1134.webp"},{"word":"利用","image":"images/1135.webp"},{"word":"壓住","image":"images/1136.webp"},{"word":"秒針","image":"images/1137.webp"},{"word":"整排","image":"images/1138.webp"},{"word":"絲帶","image":"images/1139.webp"},{"word":"鬆了一口氣","image":"images/1140.webp"},{"word":"必定","image":"images/1141.webp"},{"word":"通通","image":"images/1142.webp"},{"word":"操場","image":"images/1143.webp"},{"word":"翩翩起舞","image":"images/1144.webp"}]},{"lesson":6,"title":"小女生","words":[{"word":"非常","image":"images/1145.webp"},{"word":"喵喵","image":"images/1146.webp"},{"word":"關門","image":"images/1147.webp"},{"word":"洗澡","image":"images/1148.webp"},{"word":"哪怕","image":"images/1149.webp"},{"word":"奮力","image":"images/1150.webp"},{"word":"回應","image":"images/1151.webp"},{"word":"平時","image":"images/1152.webp"},{"word":"毛茸茸","image":"images/1153.webp"},{"word":"肚子","image":"images/1154.webp"},{"word":"柔細","image":"images/1155.webp"},{"word":"一副","image":"images/1156.webp"},{"word":"黏人","image":"images/1157.webp"},{"word":"膠水","image":"images/1158.webp"}]},{"lesson":7,"title":"淡水小鎮","words":[{"word":"傳統","image":"images/1159.webp"},{"word":"商行","image":"images/1160.webp"},{"word":"古老","image":"images/1161.webp"},{"word":"阿婆","image":"images/1162.webp"},{"word":"鐵蛋","image":"images/1163.webp"},{"word":"蒼老","image":"images/1164.webp"},{"word":"山坡","image":"images/1165.webp"},{"word":"回憶","image":"images/1166.webp"},{"word":"夕陽","image":"images/1167.webp"},{"word":"搖盪","image":"images/1168.webp"}]},{"lesson":8,"title":"安平古堡參觀記","words":[{"word":"教育","image":"images/1169.webp"},{"word":"博物館","image":"images/1170.webp"},{"word":"史料","image":"images/1171.webp"},{"word":"模型","image":"images/1172.webp"},{"word":"荷蘭","image":"images/1173.webp"},{"word":"鄭成功","image":"images/1174.webp"},{"word":"打敗","image":"images/1175.webp"},{"word":"駐守","image":"images/1176.webp"},{"word":"守護","image":"images/1177.webp"},{"word":"勇敢","image":"images/1178.webp"},{"word":"士兵","image":"images/1179.webp"},{"word":"附近","image":"images/1180.webp"},{"word":"瞭望臺","image":"images/1181.webp"},{"word":"屋頂","image":"images/1182.webp"},{"word":"地標","image":"images/1183.webp"}]},{"lesson":9,"title":"馬太鞍的巴拉告","words":[{"word":"花蓮","image":"images/1184.webp"},{"word":"馬太鞍","image":"images/1185.webp"},{"word":"溼地","image":"images/1186.webp"},{"word":"阿美族","image":"images/1187.webp"},{"word":"特別","image":"images/1188.webp"},{"word":"方式","image":"images/1189.webp"},{"word":"打造","image":"images/1190.webp"},{"word":"植物","image":"images/1191.webp"},{"word":"釣魚","image":"images/1192.webp"},{"word":"智慧","image":"images/1193.webp"},{"word":"生態","image":"images/1194.webp"}]},{"lesson":10,"title":"狐狸的故事","words":[{"word":"萬里","image":"images/1195.webp"},{"word":"狐狸","image":"images/1196.webp"},{"word":"兄弟","image":"images/1197.webp"},{"word":"祕密","image":"images/1198.webp"},{"word":"葡萄","image":"images/1199.webp"},{"word":"放棄","image":"images/1200.webp"},{"word":"烏鴉","image":"images/1201.webp"},{"word":"妙計","image":"images/1202.webp"},{"word":"強壯","image":"images/1203.webp"}]},{"lesson":11,"title":"巨人的花園","words":[{"word":"歌曲","image":"images/1204.webp"},{"word":"愉悅","image":"images/1205.webp"},{"word":"拜訪","image":"images/1206.webp"},{"word":"免得","image":"images/1207.webp"},{"word":"離開","image":"images/1208.webp"},{"word":"顯得","image":"images/1209.webp"},{"word":"漫長","image":"images/1210.webp"},{"word":"乾枯","image":"images/1211.webp"},{"word":"恍然大悟","image":"images/1212.webp"},{"word":"拆除","image":"images/1213.webp"},{"word":"盛開","image":"images/1214.webp"}]},{"lesson":12,"title":"模仿貓","words":[{"word":"農場","image":"images/1215.webp"},{"word":"羨慕","image":"images/1216.webp"},{"word":"模仿","image":"images/1217.webp"},{"word":"啼聲","image":"images/1218.webp"},{"word":"雞冠","image":"images/1219.webp"},{"word":"沙啞","image":"images/1220.webp"},{"word":"優雅","image":"images/1221.webp"},{"word":"脖子","image":"images/1222.webp"},{"word":"眼淚","image":"images/1223.webp"},{"word":"松鼠","image":"images/1224.webp"},{"word":"牙齒","image":"images/1225.webp"},{"word":"羽毛","image":"images/1226.webp"},{"word":"容易","image":"images/1227.webp"},{"word":"發揮","image":"images/1228.webp"},{"word":"掌聲","image":"images/1229.webp"}]}],"4":[{"lesson":1,"title":"水陸小高手","words":[{"word":"游泳","image":"images/1230.webp"},{"word":"一般","image":"images/1231.webp"},{"word":"多采多姿","image":"images/1232.webp"},{"word":"滑行","image":"images/1233.webp"},{"word":"遨遊","image":"images/1234.webp"},{"word":"緩緩","image":"images/1235.webp"},{"word":"陀螺","image":"images/1236.webp"},{"word":"轉身","image":"images/1237.webp"},{"word":"水陸","image":"images/1238.webp"},{"word":"煩惱","image":"images/1239.webp"}]},{"lesson":2,"title":"放學後","words":[{"word":"招招手","image":"images/1240.webp"},{"word":"食糧","image":"images/1241.webp"},{"word":"姐姐","image":"images/1242.webp"},{"word":"爭吵","image":"images/1243.webp"},{"word":"警察","image":"images/1244.webp"},{"word":"小偷","image":"images/1245.webp"},{"word":"跳繩","image":"images/1246.webp"},{"word":"依依不捨","image":"images/1247.webp"},{"word":"結束","image":"images/1248.webp"},{"word":"暫停","image":"images/1249.webp"},{"word":"幸福","image":"images/1250.webp"}]},{"lesson":3,"title":"我的籃球夢","words":[{"word":"邀約","image":"images/1251.webp"},{"word":"遙不可及","image":"images/1252.webp"},{"word":"熟能生巧","image":"images/1253.webp"},{"word":"反彈","image":"images/1254.webp"},{"word":"不曾","image":"images/1255.webp"},{"word":"指揮","image":"images/1256.webp"},{"word":"此起彼落","image":"images/1257.webp"},{"word":"喧鬧","image":"images/1258.webp"},{"word":"優美","image":"images/1259.webp"},{"word":"弧線","image":"images/1260.webp"}]},{"lesson":4,"title":"永遠的馬偕","words":[{"word":"馬偕","image":"images/1261.webp"},{"word":"醫院","image":"images/1262.webp"},{"word":"生命","image":"images/1263.webp"},{"word":"奉獻","image":"images/1264.webp"},{"word":"醫療","image":"images/1265.webp"},{"word":"衛生","image":"images/1266.webp"},{"word":"藥品","image":"images/1267.webp"},{"word":"治病","image":"images/1268.webp"},{"word":"翻山越嶺","image":"images/1269.webp"},{"word":"捐錢","image":"images/1270.webp"},{"word":"食宿","image":"images/1271.webp"},{"word":"學堂","image":"images/1272.webp"},{"word":"濃濃","image":"images/1273.webp"}]},{"lesson":5,"title":"假如給我三天光明","words":[{"word":"海倫‧凱勒","image":"images/1274.webp"},{"word":"學業","image":"images/1275.webp"},{"word":"勵志","image":"images/1276.webp"},{"word":"寧靜","image":"images/1277.webp"},{"word":"視力","image":"images/1278.webp"},{"word":"注意","image":"images/1279.webp"},{"word":"單憑","image":"images/1280.webp"},{"word":"蓓蕾","image":"images/1281.webp"},{"word":"任何","image":"images/1282.webp"},{"word":"地毯","image":"images/1283.webp"},{"word":"舒適","image":"images/1284.webp"},{"word":"五彩繽紛","image":"images/1285.webp"},{"word":"盡力","image":"images/1286.webp"}]},{"lesson":6,"title":"攀登生命的高峰","words":[{"word":"江秀真","image":"images/1287.webp"},{"word":"開朗","image":"images/1288.webp"},{"word":"珠穆朗瑪峰","image":"images/1289.webp"},{"word":"母親","image":"images/1290.webp"},{"word":"冷酷","image":"images/1291.webp"},{"word":"磨練","image":"images/1292.webp"},{"word":"攀登","image":"images/1293.webp"},{"word":"訓練","image":"images/1294.webp"},{"word":"谷底","image":"images/1295.webp"}]},{"lesson":7,"title":"美味的一堂課","words":[{"word":"咖哩","image":"images/1296.webp"},{"word":"印度","image":"images/1297.webp"},{"word":"甩餅","image":"images/1298.webp"},{"word":"食材","image":"images/1299.webp"},{"word":"醬料","image":"images/1300.webp"},{"word":"義大利","image":"images/1301.webp"},{"word":"麵條","image":"images/1302.webp"},{"word":"濃郁","image":"images/1303.webp"},{"word":"壽司","image":"images/1304.webp"},{"word":"未知","image":"images/1305.webp"}]},{"lesson":8,"title":"建築界的長頸鹿","words":[{"word":"居高臨下","image":"images/1306.webp"},{"word":"大樓","image":"images/1307.webp"},{"word":"長頸鹿","image":"images/1308.webp"},{"word":"代表","image":"images/1309.webp"},{"word":"經濟","image":"images/1310.webp"},{"word":"阻尼器","image":"images/1311.webp"},{"word":"地震","image":"images/1312.webp"},{"word":"東京晴空塔®","image":"images/1313.webp"},{"word":"通訊","image":"images/1314.webp"},{"word":"吉隆坡","image":"images/1315.webp"},{"word":"連通橋","image":"images/1316.webp"}]},{"lesson":9,"title":"請到我的家鄉來","words":[{"word":"泰國","image":"images/1317.webp"},{"word":"華麗","image":"images/1318.webp"},{"word":"和尚","image":"images/1319.webp"},{"word":"逛逛","image":"images/1320.webp"},{"word":"埃及","image":"images/1321.webp"},{"word":"尼羅河","image":"images/1322.webp"},{"word":"地勢","image":"images/1323.webp"},{"word":"低窪","image":"images/1324.webp"},{"word":"築堤","image":"images/1325.webp"},{"word":"防潮","image":"images/1326.webp"},{"word":"鬱金香","image":"images/1327.webp"},{"word":"划船","image":"images/1328.webp"}]},{"lesson":10,"title":"奇幻旋律","words":[{"word":"奇幻","image":"images/1329.webp"},{"word":"旋律","image":"images/1330.webp"},{"word":"一瞬間","image":"images/1331.webp"},{"word":"體驗","image":"images/1332.webp"},{"word":"芝麻","image":"images/1333.webp"},{"word":"大盜","image":"images/1334.webp"},{"word":"邁開","image":"images/1335.webp"},{"word":"臉龐","image":"images/1336.webp"},{"word":"榮華富貴","image":"images/1337.webp"}]},{"lesson":11,"title":"兔子先生等等我","words":[{"word":"背心","image":"images/1338.webp"},{"word":"懷錶","image":"images/1339.webp"},{"word":"上鎖","image":"images/1340.webp"},{"word":"鑰匙","image":"images/1341.webp"},{"word":"果汁","image":"images/1342.webp"},{"word":"標示","image":"images/1343.webp"},{"word":"迫不及待","image":"images/1344.webp"},{"word":"口袋","image":"images/1345.webp"},{"word":"盒子","image":"images/1346.webp"},{"word":"扇子","image":"images/1347.webp"},{"word":"遲到","image":"images/1348.webp"}]},{"lesson":12,"title":"老鞋匠和小精靈","words":[{"word":"妻子","image":"images/1349.webp"},{"word":"耐心","image":"images/1350.webp"},{"word":"皮革","image":"images/1351.webp"},{"word":"雙倍","image":"images/1352.webp"},{"word":"謎團","image":"images/1353.webp"},{"word":"鐘聲","image":"images/1354.webp"},{"word":"小精靈","image":"images/1355.webp"},{"word":"鐵鎚","image":"images/1356.webp"},{"word":"嘖嘖稱奇","image":"images/1357.webp"},{"word":"手舞足蹈","image":"images/1358.webp"},{"word":"蹦蹦跳跳","image":"images/1359.webp"},{"word":"內心","image":"images/1360.webp"}]}],"5":[{"lesson":1,"title":"蚊帳大使","words":[{"word":"蚊帳","image":"images/1361.webp"},{"word":"非洲","image":"images/1362.webp"},{"word":"瘧疾","image":"images/1363.webp"},{"word":"募集","image":"images/1364.webp"},{"word":"捐贈","image":"images/1365.webp"},{"word":"獎狀","image":"images/1366.webp"},{"word":"收藏","image":"images/1367.webp"},{"word":"雜誌","image":"images/1368.webp"},{"word":"基金會","image":"images/1369.webp"},{"word":"全力以赴","image":"images/1370.webp"}]},{"lesson":2,"title":"從空中看臺灣","words":[{"word":"德國","image":"images/1371.webp"},{"word":"似乎","image":"images/1372.webp"},{"word":"血液","image":"images/1373.webp"},{"word":"拍攝","image":"images/1374.webp"},{"word":"颱風","image":"images/1375.webp"},{"word":"記錄","image":"images/1376.webp"},{"word":"哀愁","image":"images/1377.webp"},{"word":"山巒","image":"images/1378.webp"},{"word":"縱谷","image":"images/1379.webp"},{"word":"臍帶","image":"images/1380.webp"},{"word":"人禍","image":"images/1381.webp"},{"word":"殘破","image":"images/1382.webp"},{"word":"檳榔","image":"images/1383.webp"},{"word":"降低","image":"images/1384.webp"},{"word":"汙水","image":"images/1385.webp"},{"word":"不斷","image":"images/1386.webp"}]},{"lesson":3,"title":"攀岩高手","words":[{"word":"陡峭","image":"images/1387.webp"},{"word":"強勁","image":"images/1388.webp"},{"word":"高聳","image":"images/1389.webp"},{"word":"充飢","image":"images/1390.webp"},{"word":"隱形","image":"images/1391.webp"},{"word":"尖銳","image":"images/1392.webp"},{"word":"冷箭","image":"images/1393.webp"},{"word":"堅韌","image":"images/1394.webp"},{"word":"虯鬚","image":"images/1395.webp"},{"word":"繁茂","image":"images/1396.webp"},{"word":"休止","image":"images/1397.webp"},{"word":"蔓生","image":"images/1398.webp"},{"word":"藉由","image":"images/1399.webp"},{"word":"豐富","image":"images/1400.webp"},{"word":"挫折","image":"images/1401.webp"}]},{"lesson":4,"title":"恆久的美","words":[{"word":"恆久","image":"images/1402.webp"},{"word":"黃澄澄","image":"images/1403.webp"},{"word":"稻穗","image":"images/1404.webp"},{"word":"養活","image":"images/1405.webp"},{"word":"來源","image":"images/1406.webp"},{"word":"藝術家","image":"images/1407.webp"},{"word":"樸實","image":"images/1408.webp"},{"word":"撿拾","image":"images/1409.webp"},{"word":"頭巾","image":"images/1410.webp"},{"word":"腰痠背痛","image":"images/1411.webp"},{"word":"樸素","image":"images/1412.webp"},{"word":"尊嚴","image":"images/1413.webp"},{"word":"任勞任怨","image":"images/1414.webp"},{"word":"慷慨","image":"images/1415.webp"},{"word":"滋潤","image":"images/1416.webp"}]},{"lesson":5,"title":"它抓得住你－商標的故事","words":[{"word":"商譽","image":"images/1417.webp"},{"word":"服務","image":"images/1418.webp"},{"word":"關聯","image":"images/1419.webp"},{"word":"核准","image":"images/1420.webp"},{"word":"申請","image":"images/1421.webp"},{"word":"智慧財產局","image":"images/1422.webp"},{"word":"黑松","image":"images/1423.webp"},{"word":"註冊","image":"images/1424.webp"},{"word":"企業","image":"images/1425.webp"},{"word":"堅毅不拔","image":"images/1426.webp"},{"word":"歷經","image":"images/1427.webp"},{"word":"英文","image":"images/1428.webp"},{"word":"銷售","image":"images/1429.webp"},{"word":"霸主","image":"images/1430.webp"},{"word":"項目","image":"images/1431.webp"}]},{"lesson":6,"title":"故事「動」起來","words":[{"word":"娛樂","image":"images/1432.webp"},{"word":"汽船","image":"images/1433.webp"},{"word":"口哨","image":"images/1434.webp"},{"word":"經典","image":"images/1435.webp"},{"word":"框架","image":"images/1436.webp"},{"word":"劇情","image":"images/1437.webp"},{"word":"父母","image":"images/1438.webp"},{"word":"負責","image":"images/1439.webp"},{"word":"判斷力","image":"images/1440.webp"},{"word":"共鳴","image":"images/1441.webp"},{"word":"脫穎而出","image":"images/1442.webp"},{"word":"榮獲","image":"images/1443.webp"},{"word":"細膩","image":"images/1444.webp"},{"word":"效果","image":"images/1445.webp"},{"word":"團隊","image":"images/1446.webp"},{"word":"精益求精","image":"images/1447.webp"},{"word":"樣貌","image":"images/1448.webp"},{"word":"感官","image":"images/1449.webp"},{"word":"增加","image":"images/1450.webp"}]},{"lesson":7,"title":"為生命找出口","words":[{"word":"逆風","image":"images/1451.webp"},{"word":"可憐","image":"images/1452.webp"},{"word":"物競天擇","image":"images/1453.webp"},{"word":"好逸惡勞","image":"images/1454.webp"},{"word":"鄰居","image":"images/1455.webp"},{"word":"脈絡","image":"images/1456.webp"},{"word":"精緻","image":"images/1457.webp"},{"word":"脆弱","image":"images/1458.webp"},{"word":"噴嚏","image":"images/1459.webp"},{"word":"忙碌","image":"images/1460.webp"},{"word":"興味盎然","image":"images/1461.webp"},{"word":"精疲力盡","image":"images/1462.webp"}]},{"lesson":8,"title":"最勇敢的女孩","words":[{"word":"巴基斯坦","image":"images/1463.webp"},{"word":"女性","image":"images/1464.webp"},{"word":"恐怖","image":"images/1465.webp"},{"word":"組織","image":"images/1466.webp"},{"word":"霸占","image":"images/1467.webp"},{"word":"廣播","image":"images/1468.webp"},{"word":"控制","image":"images/1469.webp"},{"word":"受傷","image":"images/1470.webp"},{"word":"攻擊","image":"images/1471.webp"},{"word":"受教權","image":"images/1472.webp"},{"word":"威脅","image":"images/1473.webp"},{"word":"康復","image":"images/1474.webp"},{"word":"武器","image":"images/1475.webp"},{"word":"震撼","image":"images/1476.webp"},{"word":"恐懼","image":"images/1477.webp"}]},{"lesson":9,"title":"在挫折中成長","words":[{"word":"維持","image":"images/1478.webp"},{"word":"奮戰","image":"images/1479.webp"},{"word":"崎嶇","image":"images/1480.webp"},{"word":"拳擊","image":"images/1481.webp"},{"word":"癌症","image":"images/1482.webp"},{"word":"銅牌","image":"images/1483.webp"},{"word":"屢屢","image":"images/1484.webp"},{"word":"減少","image":"images/1485.webp"},{"word":"給予","image":"images/1486.webp"},{"word":"幼芽","image":"images/1487.webp"},{"word":"椰子","image":"images/1488.webp"},{"word":"即使","image":"images/1489.webp"},{"word":"腐爛","image":"images/1490.webp"},{"word":"衝擊","image":"images/1491.webp"},{"word":"鍛造","image":"images/1492.webp"},{"word":"鍛鍊","image":"images/1493.webp"}]},{"lesson":10,"title":"山中寄情","words":[{"word":"唐朝","image":"images/1494.webp"},{"word":"恬淡","image":"images/1495.webp"},{"word":"日暮","image":"images/1496.webp"},{"word":"柴扉","image":"images/1497.webp"},{"word":"完畢","image":"images/1498.webp"},{"word":"簡陋","image":"images/1499.webp"},{"word":"傍晚","image":"images/1500.webp"},{"word":"確定","image":"images/1501.webp"},{"word":"閒適","image":"images/1502.webp"},{"word":"幽人","image":"images/1503.webp"},{"word":"官職","image":"images/1504.webp"},{"word":"吟唱","image":"images/1505.webp"},{"word":"空曠","image":"images/1506.webp"}]},{"lesson":11,"title":"與達駭黑熊走入山林","words":[{"word":"達駭","image":"images/1507.webp"},{"word":"疤痕","image":"images/1508.webp"},{"word":"鐵罐","image":"images/1509.webp"},{"word":"咚咚","image":"images/1510.webp"},{"word":"碰運氣","image":"images/1511.webp"},{"word":"傾盆","image":"images/1512.webp"},{"word":"營火","image":"images/1513.webp"},{"word":"崇拜","image":"images/1514.webp"},{"word":"棄置","image":"images/1515.webp"},{"word":"奄奄一息","image":"images/1516.webp"},{"word":"小心翼翼","image":"images/1517.webp"},{"word":"祈禱","image":"images/1518.webp"},{"word":"吼聲","image":"images/1519.webp"},{"word":"喉嚨","image":"images/1520.webp"}]},{"lesson":12,"title":"荒島上的國王","words":[{"word":"劇烈","image":"images/1521.webp"},{"word":"暈船","image":"images/1522.webp"},{"word":"黃昏","image":"images/1523.webp"},{"word":"船艙","image":"images/1524.webp"},{"word":"途中","image":"images/1525.webp"},{"word":"野獸","image":"images/1526.webp"},{"word":"渾身","image":"images/1527.webp"},{"word":"擱淺","image":"images/1528.webp"},{"word":"礁岩","image":"images/1529.webp"},{"word":"木筏","image":"images/1530.webp"},{"word":"倒塌","image":"images/1531.webp"},{"word":"烤爐","image":"images/1532.webp"},{"word":"躍躍欲試","image":"images/1533.webp"}]}],"6":[{"lesson":1,"title":"跑道","words":[{"word":"壓軸","image":"images/1534.webp"},{"word":"爭奪","image":"images/1535.webp"},{"word":"委屈","image":"images/1536.webp"},{"word":"偏心","image":"images/1537.webp"},{"word":"搬運","image":"images/1538.webp"},{"word":"芥蒂","image":"images/1539.webp"},{"word":"壓抑","image":"images/1540.webp"},{"word":"拒絕","image":"images/1541.webp"},{"word":"尷尬","image":"images/1542.webp"},{"word":"後悔","image":"images/1543.webp"},{"word":"拱手讓人","image":"images/1544.webp"},{"word":"距離","image":"images/1545.webp"},{"word":"默默","image":"images/1546.webp"},{"word":"鬥志","image":"images/1547.webp"},{"word":"扭曲","image":"images/1548.webp"},{"word":"猛然","image":"images/1549.webp"}]},{"lesson":2,"title":"朱子治家格言選","words":[{"word":"綢繆","image":"images/1550.webp"},{"word":"掘井","image":"images/1551.webp"},{"word":"纏繞","image":"images/1552.webp"},{"word":"束縛","image":"images/1553.webp"},{"word":"瓦缶","image":"images/1554.webp"},{"word":"珍饈","image":"images/1555.webp"},{"word":"陶器","image":"images/1556.webp"},{"word":"施惠","image":"images/1557.webp"},{"word":"預留","image":"images/1558.webp"},{"word":"樂極生悲","image":"images/1559.webp"}]},{"lesson":3,"title":"談遇見更好的自己","words":[{"word":"卓越","image":"images/1560.webp"},{"word":"培養","image":"images/1561.webp"},{"word":"總裁","image":"images/1562.webp"},{"word":"瑣事","image":"images/1563.webp"},{"word":"方仲永","image":"images/1564.webp"},{"word":"耕田","image":"images/1565.webp"},{"word":"賺錢","image":"images/1566.webp"},{"word":"無異","image":"images/1567.webp"},{"word":"惋惜","image":"images/1568.webp"},{"word":"欠缺","image":"images/1569.webp"},{"word":"砥礪","image":"images/1570.webp"},{"word":"驕傲自滿","image":"images/1571.webp"},{"word":"耕耘","image":"images/1572.webp"},{"word":"茁壯","image":"images/1573.webp"}]},{"lesson":4,"title":"臺灣美食詩選","words":[{"word":"鼎邊趖","image":"images/1574.webp"},{"word":"颳風","image":"images/1575.webp"},{"word":"廚師","image":"images/1576.webp"},{"word":"晒乾","image":"images/1577.webp"},{"word":"竹筍","image":"images/1578.webp"},{"word":"醃製","image":"images/1579.webp"},{"word":"攪拌","image":"images/1580.webp"},{"word":"油炸","image":"images/1581.webp"},{"word":"晶瑩","image":"images/1582.webp"},{"word":"饗宴","image":"images/1583.webp"},{"word":"彰化","image":"images/1584.webp"},{"word":"豬肉","image":"images/1585.webp"}]},{"lesson":5,"title":"最好的味覺禮物","words":[{"word":"泡沫","image":"images/1586.webp"},{"word":"下午茶","image":"images/1587.webp"},{"word":"粉身碎骨","image":"images/1588.webp"},{"word":"退避三舍","image":"images/1589.webp"},{"word":"熬煮","image":"images/1590.webp"},{"word":"砂糖","image":"images/1591.webp"},{"word":"混合","image":"images/1592.webp"},{"word":"焦糖","image":"images/1593.webp"},{"word":"熱騰騰","image":"images/1594.webp"},{"word":"啜飲","image":"images/1595.webp"},{"word":"流淌","image":"images/1596.webp"},{"word":"豐沛","image":"images/1597.webp"}]},{"lesson":6,"title":"珍珠奶茶","words":[{"word":"風靡","image":"images/1598.webp"},{"word":"烹茶","image":"images/1599.webp"},{"word":"樹薯","image":"images/1600.webp"},{"word":"粉末","image":"images/1601.webp"},{"word":"增添","image":"images/1602.webp"},{"word":"擴展","image":"images/1603.webp"},{"word":"聯袂","image":"images/1604.webp"},{"word":"黏稠","image":"images/1605.webp"},{"word":"平衡","image":"images/1606.webp"},{"word":"徜徉","image":"images/1607.webp"},{"word":"披薩","image":"images/1608.webp"},{"word":"煉乳","image":"images/1609.webp"}]},{"lesson":7,"title":"大小剛好的鞋子","words":[{"word":"仰光","image":"images/1610.webp"},{"word":"緬甸","image":"images/1611.webp"},{"word":"腳踝","image":"images/1612.webp"},{"word":"呢絨","image":"images/1613.webp"},{"word":"下襬","image":"images/1614.webp"},{"word":"恣意","image":"images/1615.webp"},{"word":"批判","image":"images/1616.webp"},{"word":"行徑","image":"images/1617.webp"},{"word":"謹記","image":"images/1618.webp"},{"word":"恰恰","image":"images/1619.webp"},{"word":"乏人問津","image":"images/1620.webp"},{"word":"放之四海而皆準","image":"images/1621.webp"},{"word":"嗤之以鼻","image":"images/1622.webp"}]},{"lesson":8,"title":"狐假虎威","words":[{"word":"戰國策","image":"images/1623.webp"},{"word":"劉向","image":"images/1624.webp"},{"word":"編纂","image":"images/1625.webp"},{"word":"寓言","image":"images/1626.webp"},{"word":"鷸蚌相爭","image":"images/1627.webp"},{"word":"記述","image":"images/1628.webp"},{"word":"顯赫","image":"images/1629.webp"},{"word":"畏懼","image":"images/1630.webp"},{"word":"詢問","image":"images/1631.webp"},{"word":"諷刺","image":"images/1632.webp"},{"word":"蒙蔽","image":"images/1633.webp"},{"word":"不妨","image":"images/1634.webp"},{"word":"虛張聲勢","image":"images/1635.webp"},{"word":"誘導","image":"images/1636.webp"}]},{"lesson":9,"title":"空城計","words":[{"word":"街亭","image":"images/1637.webp"},{"word":"司馬懿","image":"images/1638.webp"},{"word":"旗幟","image":"images/1639.webp"},{"word":"崗位","image":"images/1640.webp"},{"word":"百姓","image":"images/1641.webp"},{"word":"倘若","image":"images/1642.webp"},{"word":"書僮","image":"images/1643.webp"},{"word":"撤退","image":"images/1644.webp"},{"word":"諸葛亮","image":"images/1645.webp"},{"word":"謹慎","image":"images/1646.webp"},{"word":"丞相","image":"images/1647.webp"}]},{"lesson":10,"title":"耶誕節","words":[{"word":"耶誕節","image":"images/1648.webp"},{"word":"郊外","image":"images/1649.webp"},{"word":"慈祥","image":"images/1650.webp"},{"word":"劈啪","image":"images/1651.webp"},{"word":"零用錢","image":"images/1652.webp"},{"word":"厭倦","image":"images/1653.webp"},{"word":"辯護","image":"images/1654.webp"},{"word":"自私自利","image":"images/1655.webp"},{"word":"貧窮","image":"images/1656.webp"},{"word":"關係","image":"images/1657.webp"},{"word":"稍微","image":"images/1658.webp"},{"word":"罕見","image":"images/1659.webp"},{"word":"暖烘烘","image":"images/1660.webp"},{"word":"衷心","image":"images/1661.webp"},{"word":"鋼琴","image":"images/1662.webp"}]},{"lesson":11,"title":"下午茶風波","words":[{"word":"恢復","image":"images/1663.webp"},{"word":"活潑","image":"images/1664.webp"},{"word":"草莓","image":"images/1665.webp"},{"word":"客廳","image":"images/1666.webp"},{"word":"前額","image":"images/1667.webp"},{"word":"灌醉","image":"images/1668.webp"},{"word":"原諒","image":"images/1669.webp"},{"word":"雙脣","image":"images/1670.webp"},{"word":"乞求","image":"images/1671.webp"},{"word":"神采煥發","image":"images/1672.webp"},{"word":"雪橇","image":"images/1673.webp"},{"word":"迴盪","image":"images/1674.webp"}]},{"lesson":12,"title":"橘子","words":[{"word":"車廂","image":"images/1675.webp"},{"word":"臉頰","image":"images/1676.webp"},{"word":"包袱","image":"images/1677.webp"},{"word":"凍瘡","image":"images/1678.webp"},{"word":"狼狽","image":"images/1679.webp"},{"word":"疲憊","image":"images/1680.webp"},{"word":"淒厲","image":"images/1681.webp"},{"word":"隧道","image":"images/1682.webp"},{"word":"卯足全力","image":"images/1683.webp"},{"word":"全神貫注","image":"images/1684.webp"},{"word":"岔路","image":"images/1685.webp"},{"word":"欄柵","image":"images/1686.webp"},{"word":"矮小","image":"images/1687.webp"},{"word":"陰暗","image":"images/1688.webp"},{"word":"蒼茫","image":"images/1689.webp"},{"word":"鬱悶","image":"images/1690.webp"}]}]},"翰林":{"1":[{"lesson":1,"title":"一起走","words":[{"word":"一起","image":"images/1691.webp"},{"word":"向","image":"images/1692.webp"},{"word":"你和我","image":"images/1693.webp"},{"word":"右","image":"images/1694.webp"},{"word":"我","image":"images/1695.webp"},{"word":"左","image":"images/1696.webp"},{"word":"在","image":"images/1697.webp"},{"word":"你","image":"images/1698.webp"},{"word":"走","image":"images/1699.webp"},{"word":"前","image":"images/1700.webp"}]},{"lesson":2,"title":"大風吹","words":[{"word":"大風吹","image":"images/1701.webp"},{"word":"跑","image":"images/1702.webp"},{"word":"的","image":"images/1703.webp"},{"word":"不停","image":"images/1704.webp"},{"word":"玩","image":"images/1705.webp"},{"word":"來","image":"images/1706.webp"},{"word":"我們","image":"images/1707.webp"}]},{"lesson":3,"title":"火車過山洞","words":[{"word":"做","image":"images/1708.webp"},{"word":"又","image":"images/1709.webp"},{"word":"一個","image":"images/1710.webp"},{"word":"山洞","image":"images/1711.webp"},{"word":"過","image":"images/1712.webp"},{"word":"火車","image":"images/1713.webp"},{"word":"開開心心","image":"images/1714.webp"},{"word":"堆","image":"images/1715.webp"},{"word":"小","image":"images/1716.webp"},{"word":"出","image":"images/1717.webp"}]},{"lesson":4,"title":"請問","words":[{"word":"天","image":"images/1718.webp"},{"word":"小草","image":"images/1719.webp"},{"word":"請問","image":"images/1720.webp"},{"word":"去","image":"images/1721.webp"},{"word":"哪","image":"images/1722.webp"},{"word":"水珠","image":"images/1723.webp"},{"word":"了","image":"images/1724.webp"},{"word":"太陽","image":"images/1725.webp"},{"word":"多少","image":"images/1726.webp"},{"word":"星星","image":"images/1727.webp"},{"word":"高","image":"images/1728.webp"},{"word":"多","image":"images/1729.webp"},{"word":"有","image":"images/1730.webp"}]},{"lesson":5,"title":"七彩的滑梯","words":[{"word":"天上","image":"images/1731.webp"},{"word":"滑梯","image":"images/1732.webp"},{"word":"七彩","image":"images/1733.webp"},{"word":"泡泡池","image":"images/1734.webp"},{"word":"下去","image":"images/1735.webp"},{"word":"棉花糖","image":"images/1736.webp"},{"word":"有沒有","image":"images/1737.webp"},{"word":"看","image":"images/1738.webp"},{"word":"爬","image":"images/1739.webp"},{"word":"好想","image":"images/1740.webp"}]},{"lesson":6,"title":"秋千","words":[{"word":"說","image":"images/1741.webp"},{"word":"天空","image":"images/1742.webp"},{"word":"一下子","image":"images/1743.webp"},{"word":"秋千","image":"images/1744.webp"},{"word":"他","image":"images/1745.webp"},{"word":"陪","image":"images/1746.webp"},{"word":"誰","image":"images/1747.webp"},{"word":"是","image":"images/1748.webp"},{"word":"找","image":"images/1749.webp"},{"word":"花田","image":"images/1750.webp"},{"word":"低","image":"images/1751.webp"},{"word":"早","image":"images/1752.webp"}]},{"lesson":7,"title":"回音","words":[{"word":"回音","image":"images/1753.webp"},{"word":"也","image":"images/1754.webp"},{"word":"嗎","image":"images/1755.webp"},{"word":"人","image":"images/1756.webp"},{"word":"大叫","image":"images/1757.webp"},{"word":"山谷","image":"images/1758.webp"},{"word":"來到","image":"images/1759.webp"},{"word":"哈哈大笑","image":"images/1760.webp"},{"word":"笑","image":"images/1761.webp"}]}],"2":[{"lesson":1,"title":"我的心情","words":[{"word":"難過","image":"images/1762.webp"},{"word":"閃電","image":"images/1763.webp"},{"word":"躲","image":"images/1764.webp"},{"word":"冷冷","image":"images/1765.webp"},{"word":"颳","image":"images/1766.webp"},{"word":"時候","image":"images/1767.webp"},{"word":"放晴","image":"images/1768.webp"},{"word":"充滿","image":"images/1769.webp"},{"word":"傾盆大雨","image":"images/1770.webp"},{"word":"烏雲密布","image":"images/1771.webp"},{"word":"彩虹","image":"images/1772.webp"},{"word":"美麗","image":"images/1773.webp"},{"word":"出現","image":"images/1774.webp"}]},{"lesson":2,"title":"彩色的天空","words":[{"word":"開始","image":"images/1775.webp"},{"word":"卻","image":"images/1776.webp"},{"word":"希望","image":"images/1777.webp"},{"word":"新","image":"images/1778.webp"},{"word":"老師","image":"images/1779.webp"},{"word":"怎麼辦","image":"images/1780.webp"},{"word":"知道","image":"images/1781.webp"},{"word":"不熟","image":"images/1782.webp"},{"word":"轉學生","image":"images/1783.webp"},{"word":"因為","image":"images/1784.webp"},{"word":"緊張","image":"images/1785.webp"},{"word":"跳舞","image":"images/1786.webp"},{"word":"掛","image":"images/1787.webp"},{"word":"最後","image":"images/1788.webp"},{"word":"學習","image":"images/1789.webp"},{"word":"消失","image":"images/1790.webp"}]},{"lesson":3,"title":"國王做新衣","words":[{"word":"大臣","image":"images/1791.webp"},{"word":"只","image":"images/1792.webp"},{"word":"穿","image":"images/1793.webp"},{"word":"喜歡","image":"images/1794.webp"},{"word":"國王","image":"images/1795.webp"},{"word":"分享","image":"images/1796.webp"},{"word":"讓","image":"images/1797.webp"},{"word":"方法","image":"images/1798.webp"},{"word":"發現","image":"images/1799.webp"},{"word":"設計","image":"images/1800.webp"},{"word":"越","image":"images/1801.webp"},{"word":"驚喜","image":"images/1802.webp"},{"word":"領","image":"images/1803.webp"},{"word":"袖子","image":"images/1804.webp"},{"word":"改","image":"images/1805.webp"},{"word":"一點","image":"images/1806.webp"},{"word":"件","image":"images/1807.webp"}]},{"lesson":4,"title":"水草下的呱呱","words":[{"word":"聲","image":"images/1808.webp"},{"word":"聞","image":"images/1809.webp"},{"word":"呱呱","image":"images/1810.webp"},{"word":"青蛙","image":"images/1811.webp"},{"word":"蝦蟆","image":"images/1812.webp"},{"word":"猜","image":"images/1813.webp"},{"word":"影","image":"images/1814.webp"},{"word":"乖","image":"images/1815.webp"},{"word":"如果","image":"images/1816.webp"},{"word":"抓","image":"images/1817.webp"},{"word":"擔心","image":"images/1818.webp"},{"word":"靠近","image":"images/1819.webp"},{"word":"別","image":"images/1820.webp"},{"word":"頂呱呱","image":"images/1821.webp"},{"word":"證明","image":"images/1822.webp"},{"word":"腦袋瓜","image":"images/1823.webp"}]},{"lesson":5,"title":"沙灘上的畫","words":[{"word":"海邊","image":"images/1824.webp"},{"word":"沙灘","image":"images/1825.webp"},{"word":"注意","image":"images/1826.webp"},{"word":"可愛","image":"images/1827.webp"},{"word":"螃蟹","image":"images/1828.webp"},{"word":"遠","image":"images/1829.webp"},{"word":"退","image":"images/1830.webp"},{"word":"腳印","image":"images/1831.webp"},{"word":"留","image":"images/1832.webp"},{"word":"橫","image":"images/1833.webp"},{"word":"腳丫","image":"images/1834.webp"},{"word":"夕陽","image":"images/1835.webp"},{"word":"美麗","image":"images/1836.webp"},{"word":"挖","image":"images/1837.webp"}]},{"lesson":6,"title":"草叢裡的星星","words":[{"word":"月","image":"images/1838.webp"},{"word":"草叢","image":"images/1839.webp"},{"word":"盡頭","image":"images/1840.webp"},{"word":"竹林","image":"images/1841.webp"},{"word":"屋","image":"images/1842.webp"},{"word":"散步","image":"images/1843.webp"},{"word":"晚飯","image":"images/1844.webp"},{"word":"奶奶","image":"images/1845.webp"},{"word":"聚","image":"images/1846.webp"},{"word":"那邊","image":"images/1847.webp"},{"word":"眼睛","image":"images/1848.webp"},{"word":"暗","image":"images/1849.webp"},{"word":"旁","image":"images/1850.webp"},{"word":"溪","image":"images/1851.webp"},{"word":"顆","image":"images/1852.webp"},{"word":"成","image":"images/1853.webp"}]},{"lesson":7,"title":"不一樣的美食","words":[{"word":"好奇","image":"images/1854.webp"},{"word":"活動","image":"images/1855.webp"},{"word":"郊外","image":"images/1856.webp"},{"word":"美食","image":"images/1857.webp"},{"word":"不一樣","image":"images/1858.webp"},{"word":"便當盒","image":"images/1859.webp"},{"word":"祖先","image":"images/1860.webp"},{"word":"香味","image":"images/1861.webp"},{"word":"竹筒","image":"images/1862.webp"},{"word":"越南春捲","image":"images/1863.webp"},{"word":"保平安","image":"images/1864.webp"},{"word":"清明節","image":"images/1865.webp"},{"word":"客家人","image":"images/1866.webp"},{"word":"艾粄","image":"images/1867.webp"}]},{"lesson":8,"title":"美食分享日","words":[{"word":"搶","image":"images/1868.webp"},{"word":"軟","image":"images/1869.webp"},{"word":"變","image":"images/1870.webp"},{"word":"米紙","image":"images/1871.webp"},{"word":"白紙","image":"images/1872.webp"},{"word":"圓形","image":"images/1873.webp"},{"word":"介紹","image":"images/1874.webp"},{"word":"更","image":"images/1875.webp"},{"word":"聽","image":"images/1876.webp"},{"word":"接","image":"images/1877.webp"},{"word":"青菜","image":"images/1878.webp"},{"word":"各種","image":"images/1879.webp"},{"word":"米線","image":"images/1880.webp"},{"word":"蝦子","image":"images/1881.webp"},{"word":"食材","image":"images/1882.webp"},{"word":"舉手","image":"images/1883.webp"}]},{"lesson":9,"title":"好味道","words":[{"word":"沖澡","image":"images/1884.webp"},{"word":"小黃瓜","image":"images/1885.webp"},{"word":"蒸","image":"images/1886.webp"},{"word":"浴室","image":"images/1887.webp"},{"word":"熱","image":"images/1888.webp"},{"word":"米粒","image":"images/1889.webp"},{"word":"哪","image":"images/1890.webp"},{"word":"紅蘿","image":"images/1891.webp"},{"word":"飄","image":"images/1892.webp"},{"word":"淡淡","image":"images/1893.webp"},{"word":"黏","image":"images/1894.webp"},{"word":"細心","image":"images/1895.webp"},{"word":"通通","image":"images/1896.webp"},{"word":"蔬菜","image":"images/1897.webp"},{"word":"蛋","image":"images/1898.webp"},{"word":"海苔","image":"images/1899.webp"},{"word":"點名","image":"images/1900.webp"},{"word":"胖","image":"images/1901.webp"}]},{"lesson":10,"title":"加加減減","words":[{"word":"嘟著嘴","image":"images/1902.webp"},{"word":"百","image":"images/1903.webp"},{"word":"搖搖頭","image":"images/1904.webp"},{"word":"回答","image":"images/1905.webp"},{"word":"字謎","image":"images/1906.webp"},{"word":"認識","image":"images/1907.webp"},{"word":"讀書","image":"images/1908.webp"},{"word":"表弟","image":"images/1909.webp"},{"word":"減","image":"images/1910.webp"},{"word":"對","image":"images/1911.webp"},{"word":"異口同聲","image":"images/1912.webp"},{"word":"突然","image":"images/1913.webp"},{"word":"趕緊","image":"images/1914.webp"},{"word":"題","image":"images/1915.webp"},{"word":"數學","image":"images/1916.webp"},{"word":"表哥","image":"images/1917.webp"}]},{"lesson":11,"title":"奇怪的門","words":[{"word":"閒","image":"images/1918.webp"},{"word":"立刻","image":"images/1919.webp"},{"word":"扇","image":"images/1920.webp"},{"word":"門","image":"images/1921.webp"},{"word":"奇怪","image":"images/1922.webp"},{"word":"仔細","image":"images/1923.webp"},{"word":"闖","image":"images/1924.webp"},{"word":"馬","image":"images/1925.webp"},{"word":"發慌","image":"images/1926.webp"},{"word":"擠","image":"images/1927.webp"},{"word":"用力","image":"images/1928.webp"},{"word":"播報","image":"images/1929.webp"},{"word":"主播","image":"images/1930.webp"},{"word":"耳朵","image":"images/1931.webp"},{"word":"妖怪","image":"images/1932.webp"},{"word":"到底","image":"images/1933.webp"},{"word":"問東問西","image":"images/1934.webp"},{"word":"嘴巴","image":"images/1935.webp"},{"word":"竟然","image":"images/1936.webp"}]},{"lesson":12,"title":"詠鵝","words":[{"word":"念","image":"images/1937.webp"},{"word":"詠鵝","image":"images/1938.webp"},{"word":"詩人","image":"images/1939.webp"},{"word":"波","image":"images/1940.webp"},{"word":"撥","image":"images/1941.webp"},{"word":"掌","image":"images/1942.webp"},{"word":"浮","image":"images/1943.webp"},{"word":"項","image":"images/1944.webp"},{"word":"曲","image":"images/1945.webp"},{"word":"肚皮","image":"images/1946.webp"},{"word":"倒立","image":"images/1947.webp"},{"word":"翻跟頭","image":"images/1948.webp"},{"word":"隻","image":"images/1949.webp"},{"word":"身體","image":"images/1950.webp"},{"word":"脖子","image":"images/1951.webp"},{"word":"伸長","image":"images/1952.webp"},{"word":"指","image":"images/1953.webp"},{"word":"歲","image":"images/1954.webp"},{"word":"首","image":"images/1955.webp"},{"word":"作","image":"images/1956.webp"}]}],"3":[{"lesson":1,"title":"時間是什麼","words":[{"word":"等待","image":"images/1957.webp"},{"word":"蝸牛","image":"images/1958.webp"},{"word":"牠","image":"images/1959.webp"},{"word":"慢吞吞","image":"images/1960.webp"},{"word":"寸","image":"images/1961.webp"},{"word":"忙碌","image":"images/1962.webp"},{"word":"飛奔","image":"images/1963.webp"},{"word":"彈簧","image":"images/1964.webp"},{"word":"它","image":"images/1965.webp"},{"word":"縮短","image":"images/1966.webp"},{"word":"悲傷","image":"images/1967.webp"},{"word":"流水","image":"images/1968.webp"},{"word":"永","image":"images/1969.webp"}]},{"lesson":2,"title":"妙用便利貼","words":[{"word":"便利貼","image":"images/1970.webp"},{"word":"使用","image":"images/1971.webp"},{"word":"明顯","image":"images/1972.webp"},{"word":"提醒","image":"images/1973.webp"},{"word":"隔天","image":"images/1974.webp"},{"word":"準時","image":"images/1975.webp"},{"word":"睡覺","image":"images/1976.webp"},{"word":"鬧鐘","image":"images/1977.webp"},{"word":"有效","image":"images/1978.webp"},{"word":"次序","image":"images/1979.webp"},{"word":"而且","image":"images/1980.webp"},{"word":"安排","image":"images/1981.webp"},{"word":"冰箱","image":"images/1982.webp"},{"word":"原來","image":"images/1983.webp"},{"word":"便條","image":"images/1984.webp"}]},{"lesson":3,"title":"提早五分鐘","words":[{"word":"統計","image":"images/1985.webp"},{"word":"公車票","image":"images/1986.webp"},{"word":"三角板","image":"images/1987.webp"},{"word":"作業本","image":"images/1988.webp"},{"word":"情況","image":"images/1989.webp"},{"word":"匆忙","image":"images/1990.webp"},{"word":"該","image":"images/1991.webp"},{"word":"喊","image":"images/1992.webp"},{"word":"文具","image":"images/1993.webp"},{"word":"整理","image":"images/1994.webp"},{"word":"因此","image":"images/1995.webp"},{"word":"有餘","image":"images/1996.webp"},{"word":"準備","image":"images/1997.webp"},{"word":"容易","image":"images/1998.webp"}]},{"lesson":4,"title":"水滾了","words":[{"word":"食堂","image":"images/1999.webp"},{"word":"風鈴","image":"images/2000.webp"},{"word":"師徒","image":"images/2001.webp"},{"word":"師傅","image":"images/2002.webp"},{"word":"撿柴","image":"images/2003.webp"},{"word":"鍋子","image":"images/2004.webp"},{"word":"冒","image":"images/2005.webp"},{"word":"舀","image":"images/2006.webp"},{"word":"沸騰","image":"images/2007.webp"},{"word":"揚湯止沸","image":"images/2008.webp"},{"word":"抽","image":"images/2009.webp"},{"word":"解決","image":"images/2010.webp"},{"word":"釜底抽薪","image":"images/2011.webp"}]},{"lesson":5,"title":"為梨花撐傘","words":[{"word":"梨花","image":"images/2012.webp"},{"word":"撐傘","image":"images/2013.webp"},{"word":"甜美","image":"images/2014.webp"},{"word":"多汁","image":"images/2015.webp"},{"word":"綿","image":"images/2016.webp"},{"word":"腐爛","image":"images/2017.webp"},{"word":"結","image":"images/2018.webp"},{"word":"筷子","image":"images/2019.webp"},{"word":"膠帶","image":"images/2020.webp"},{"word":"綁","image":"images/2021.webp"},{"word":"夾子","image":"images/2022.webp"},{"word":"遮雨","image":"images/2023.webp"},{"word":"固定","image":"images/2024.webp"},{"word":"景色","image":"images/2025.webp"}]},{"lesson":6,"title":"小鉛筆大學問","words":[{"word":"石墨","image":"images/2026.webp"},{"word":"製成","image":"images/2027.webp"},{"word":"部分","image":"images/2028.webp"},{"word":"筆芯","image":"images/2029.webp"},{"word":"斷裂","image":"images/2030.webp"},{"word":"機器","image":"images/2031.webp"},{"word":"凹槽","image":"images/2032.webp"},{"word":"放入","image":"images/2033.webp"},{"word":"另","image":"images/2034.webp"},{"word":"三明治","image":"images/2035.webp"},{"word":"筆桿","image":"images/2036.webp"},{"word":"削鉛筆機","image":"images/2037.webp"}]},{"lesson":7,"title":"風的味道","words":[{"word":"鹹味","image":"images/2038.webp"},{"word":"蔚藍","image":"images/2039.webp"},{"word":"回航","image":"images/2040.webp"},{"word":"乘","image":"images/2041.webp"},{"word":"雪橇","image":"images/2042.webp"},{"word":"山坡","image":"images/2043.webp"},{"word":"原野","image":"images/2044.webp"},{"word":"閉上","image":"images/2045.webp"},{"word":"深呼吸","image":"images/2046.webp"},{"word":"欣賞","image":"images/2047.webp"},{"word":"瞞","image":"images/2048.webp"}]},{"lesson":8,"title":"寄居蟹找新家","words":[{"word":"寄居蟹","image":"images/2049.webp"},{"word":"幕","image":"images/2050.webp"},{"word":"紙杯","image":"images/2051.webp"},{"word":"殼","image":"images/2052.webp"},{"word":"人類","image":"images/2053.webp"},{"word":"瓶蓋","image":"images/2054.webp"},{"word":"淨灘","image":"images/2055.webp"},{"word":"志工","image":"images/2056.webp"},{"word":"垃圾","image":"images/2057.webp"},{"word":"位","image":"images/2058.webp"},{"word":"愛護","image":"images/2059.webp"},{"word":"應該","image":"images/2060.webp"}]},{"lesson":9,"title":"阿塱壹古道","words":[{"word":"挑戰","image":"images/2061.webp"},{"word":"交通","image":"images/2062.webp"},{"word":"隨","image":"images/2063.webp"},{"word":"導遊","image":"images/2064.webp"},{"word":"鳳梨","image":"images/2065.webp"},{"word":"林投樹","image":"images/2066.webp"},{"word":"繼續","image":"images/2067.webp"},{"word":"木棧道","image":"images/2068.webp"},{"word":"岸邊","image":"images/2069.webp"},{"word":"淺","image":"images/2070.webp"},{"word":"沿","image":"images/2071.webp"},{"word":"踩","image":"images/2072.webp"},{"word":"疊","image":"images/2073.webp"},{"word":"一般","image":"images/2074.webp"}]},{"lesson":10,"title":"秋千上的婚禮","words":[{"word":"婚禮","image":"images/2075.webp"},{"word":"服飾","image":"images/2076.webp"},{"word":"新郎","image":"images/2077.webp"},{"word":"參加","image":"images/2078.webp"},{"word":"響","image":"images/2079.webp"},{"word":"代表","image":"images/2080.webp"},{"word":"祝福","image":"images/2081.webp"},{"word":"連杯酒","image":"images/2082.webp"},{"word":"敬酒","image":"images/2083.webp"},{"word":"藏新娘","image":"images/2084.webp"},{"word":"習俗","image":"images/2085.webp"},{"word":"珍惜","image":"images/2086.webp"},{"word":"互助","image":"images/2087.webp"},{"word":"精神","image":"images/2088.webp"}]},{"lesson":11,"title":"一路平安","words":[{"word":"除夕","image":"images/2089.webp"},{"word":"嬸嬸","image":"images/2090.webp"},{"word":"煙火","image":"images/2091.webp"},{"word":"陣陣","image":"images/2092.webp"},{"word":"附近","image":"images/2093.webp"},{"word":"店家","image":"images/2094.webp"},{"word":"休息","image":"images/2095.webp"},{"word":"修車廠","image":"images/2096.webp"},{"word":"關","image":"images/2097.webp"},{"word":"檢查","image":"images/2098.webp"},{"word":"拖","image":"images/2099.webp"},{"word":"擺","image":"images/2100.webp"},{"word":"打擾","image":"images/2101.webp"},{"word":"幸好","image":"images/2102.webp"},{"word":"零件","image":"images/2103.webp"}]},{"lesson":12,"title":"不一樣的團圓","words":[{"word":"團圓","image":"images/2104.webp"},{"word":"剩下","image":"images/2105.webp"},{"word":"默默","image":"images/2106.webp"},{"word":"樓","image":"images/2107.webp"},{"word":"視訊","image":"images/2108.webp"},{"word":"叔叔","image":"images/2109.webp"},{"word":"鏡頭","image":"images/2110.webp"},{"word":"逗","image":"images/2111.webp"},{"word":"娃","image":"images/2112.webp"},{"word":"壓歲錢","image":"images/2113.webp"},{"word":"透過","image":"images/2114.webp"},{"word":"握","image":"images/2115.webp"}]}],"4":[{"lesson":1,"title":"美麗島","words":[{"word":"島","image":"images/2116.webp"},{"word":"唾沫","image":"images/2117.webp"},{"word":"忠實","image":"images/2118.webp"},{"word":"守衛","image":"images/2119.webp"},{"word":"寒冷","image":"images/2120.webp"},{"word":"椰子樹","image":"images/2121.webp"},{"word":"成群結隊","image":"images/2122.webp"},{"word":"香蕉","image":"images/2123.webp"},{"word":"街","image":"images/2124.webp"},{"word":"臺灣","image":"images/2125.webp"},{"word":"甜蜜","image":"images/2126.webp"},{"word":"糖","image":"images/2127.webp"},{"word":"童話","image":"images/2128.webp"}]},{"lesson":2,"title":"請到我的家鄉來","words":[{"word":"溫泉","image":"images/2129.webp"},{"word":"抹","image":"images/2130.webp"},{"word":"驚訝","image":"images/2131.webp"},{"word":"牙齒","image":"images/2132.webp"},{"word":"打架","image":"images/2133.webp"},{"word":"快速","image":"images/2134.webp"},{"word":"彷彿","image":"images/2135.webp"},{"word":"汽水","image":"images/2136.webp"},{"word":"園區","image":"images/2137.webp"},{"word":"恐龍","image":"images/2138.webp"},{"word":"陀螺","image":"images/2139.webp"},{"word":"團聚","image":"images/2140.webp"}]},{"lesson":3,"title":"鏡頭下的家鄉","words":[{"word":"鏡頭","image":"images/2141.webp"},{"word":"軌道","image":"images/2142.webp"},{"word":"高樓","image":"images/2143.webp"},{"word":"與","image":"images/2144.webp"},{"word":"耕耘","image":"images/2145.webp"},{"word":"蔬菜","image":"images/2146.webp"},{"word":"鼓","image":"images/2147.webp"},{"word":"腮幫子","image":"images/2148.webp"},{"word":"烤","image":"images/2149.webp"},{"word":"柳丁","image":"images/2150.webp"},{"word":"粉","image":"images/2151.webp"},{"word":"上網","image":"images/2152.webp"},{"word":"記錄","image":"images/2153.webp"}]},{"lesson":4,"title":"飛行夢","words":[{"word":"兄弟","image":"images/2154.webp"},{"word":"飛翔","image":"images/2155.webp"},{"word":"老鷹","image":"images/2156.webp"},{"word":"無論","image":"images/2157.webp"},{"word":"控制","image":"images/2158.webp"},{"word":"生命","image":"images/2159.webp"},{"word":"意義","image":"images/2160.webp"},{"word":"目標","image":"images/2161.webp"},{"word":"改良","image":"images/2162.webp"},{"word":"研究","image":"images/2163.webp"},{"word":"靈光一閃","image":"images/2164.webp"},{"word":"升空","image":"images/2165.webp"},{"word":"紀念碑","image":"images/2166.webp"}]},{"lesson":5,"title":"月光下","words":[{"word":"掛","image":"images/2167.webp"},{"word":"皎潔","image":"images/2168.webp"},{"word":"凝視","image":"images/2169.webp"},{"word":"曾","image":"images/2170.webp"},{"word":"思考","image":"images/2171.webp"},{"word":"輪","image":"images/2172.webp"},{"word":"徘徊","image":"images/2173.webp"},{"word":"瑤臺","image":"images/2174.webp"},{"word":"妝","image":"images/2175.webp"},{"word":"科學家","image":"images/2176.webp"},{"word":"登","image":"images/2177.webp"},{"word":"循","image":"images/2178.webp"},{"word":"尋找","image":"images/2179.webp"},{"word":"答案","image":"images/2180.webp"}]},{"lesson":6,"title":"又遠又近的月亮","words":[{"word":"圖書館","image":"images/2181.webp"},{"word":"億","image":"images/2182.webp"},{"word":"隕石","image":"images/2183.webp"},{"word":"撞擊","image":"images/2184.webp"},{"word":"坑洞","image":"images/2185.webp"},{"word":"照射","image":"images/2186.webp"},{"word":"形狀","image":"images/2187.webp"},{"word":"距離","image":"images/2188.webp"},{"word":"萬","image":"images/2189.webp"},{"word":"公里","image":"images/2190.webp"},{"word":"平均","image":"images/2191.webp"},{"word":"騎","image":"images/2192.webp"},{"word":"月餅","image":"images/2193.webp"},{"word":"揭開","image":"images/2194.webp"}]},{"lesson":7,"title":"松鼠先生的麵包","words":[{"word":"麵包","image":"images/2195.webp"},{"word":"烤焦","image":"images/2196.webp"},{"word":"揉","image":"images/2197.webp"},{"word":"批","image":"images/2198.webp"},{"word":"出爐","image":"images/2199.webp"},{"word":"徵人","image":"images/2200.webp"},{"word":"啟事","image":"images/2201.webp"},{"word":"不禁","image":"images/2202.webp"},{"word":"沾","image":"images/2203.webp"},{"word":"依照","image":"images/2204.webp"},{"word":"鹹度","image":"images/2205.webp"},{"word":"滋味","image":"images/2206.webp"},{"word":"必要","image":"images/2207.webp"}]},{"lesson":8,"title":"平凡的大俠","words":[{"word":"大俠","image":"images/2208.webp"},{"word":"頓時","image":"images/2209.webp"},{"word":"江湖","image":"images/2210.webp"},{"word":"鞋子","image":"images/2211.webp"},{"word":"溼","image":"images/2212.webp"},{"word":"柱子","image":"images/2213.webp"},{"word":"停止","image":"images/2214.webp"},{"word":"不知所措","image":"images/2215.webp"},{"word":"撐","image":"images/2216.webp"},{"word":"大概","image":"images/2217.webp"},{"word":"折疊","image":"images/2218.webp"},{"word":"根本","image":"images/2219.webp"},{"word":"脫口而出","image":"images/2220.webp"},{"word":"愣","image":"images/2221.webp"},{"word":"帥氣","image":"images/2222.webp"}]},{"lesson":9,"title":"王子折箭","words":[{"word":"箭","image":"images/2223.webp"},{"word":"善戰","image":"images/2224.webp"},{"word":"人民","image":"images/2225.webp"},{"word":"爭吵","image":"images/2226.webp"},{"word":"康復","image":"images/2227.webp"},{"word":"祈福","image":"images/2228.webp"},{"word":"煩惱","image":"images/2229.webp"},{"word":"勾心鬥角","image":"images/2230.webp"},{"word":"博學","image":"images/2231.webp"},{"word":"弓","image":"images/2232.webp"},{"word":"以大欺小","image":"images/2233.webp"},{"word":"善惡","image":"images/2234.webp"},{"word":"懶散","image":"images/2235.webp"},{"word":"晉見","image":"images/2236.webp"},{"word":"盡","image":"images/2237.webp"}]},{"lesson":10,"title":"海中的熱帶雨林","words":[{"word":"珊瑚礁","image":"images/2238.webp"},{"word":"面積","image":"images/2239.webp"},{"word":"生存","image":"images/2240.webp"},{"word":"稱","image":"images/2241.webp"},{"word":"株","image":"images/2242.webp"},{"word":"縫隙","image":"images/2243.webp"},{"word":"繽紛","image":"images/2244.webp"},{"word":"捕撈","image":"images/2245.webp"},{"word":"汙染","image":"images/2246.webp"},{"word":"海藻","image":"images/2247.webp"}]},{"lesson":11,"title":"美食島","words":[{"word":"廣闊","image":"images/2248.webp"},{"word":"鯊魚","image":"images/2249.webp"},{"word":"拼盤","image":"images/2250.webp"},{"word":"虎鯨","image":"images/2251.webp"},{"word":"叼","image":"images/2252.webp"},{"word":"餵","image":"images/2253.webp"},{"word":"嘗鮮","image":"images/2254.webp"},{"word":"燈籠魚","image":"images/2255.webp"},{"word":"沉","image":"images/2256.webp"},{"word":"海豚","image":"images/2257.webp"},{"word":"鑽","image":"images/2258.webp"},{"word":"纏住","image":"images/2259.webp"},{"word":"浪潮","image":"images/2260.webp"}]},{"lesson":12,"title":"寧靜的音樂會","words":[{"word":"寧靜","image":"images/2261.webp"},{"word":"翻譯","image":"images/2262.webp"},{"word":"嘴脣","image":"images/2263.webp"},{"word":"傳達","image":"images/2264.webp"},{"word":"愉悅","image":"images/2265.webp"},{"word":"章魚","image":"images/2266.webp"},{"word":"一齊","image":"images/2267.webp"},{"word":"載歌載舞","image":"images/2268.webp"},{"word":"嘉賓","image":"images/2269.webp"},{"word":"舉辦","image":"images/2270.webp"},{"word":"優美","image":"images/2271.webp"},{"word":"天籟","image":"images/2272.webp"}]}],"5":[{"lesson":1,"title":"你我之間","words":[{"word":"堅定","image":"images/2273.webp"},{"word":"耐勞","image":"images/2274.webp"},{"word":"多元","image":"images/2275.webp"},{"word":"刺蝟","image":"images/2276.webp"},{"word":"擁抱","image":"images/2277.webp"},{"word":"繩子","image":"images/2278.webp"},{"word":"刷牙","image":"images/2279.webp"},{"word":"牙膏","image":"images/2280.webp"},{"word":"周遭","image":"images/2281.webp"},{"word":"人際關係","image":"images/2282.webp"},{"word":"充滿","image":"images/2283.webp"},{"word":"提供","image":"images/2284.webp"},{"word":"凸顯","image":"images/2285.webp"},{"word":"彼此","image":"images/2286.webp"},{"word":"協助","image":"images/2287.webp"},{"word":"融洽","image":"images/2288.webp"},{"word":"真諦","image":"images/2289.webp"}]},{"lesson":2,"title":"風起，大家都在","words":[{"word":"直笛","image":"images/2290.webp"},{"word":"吹奏","image":"images/2291.webp"},{"word":"簡單","image":"images/2292.webp"},{"word":"旋律","image":"images/2293.webp"},{"word":"縈繞","image":"images/2294.webp"},{"word":"樹梢","image":"images/2295.webp"},{"word":"走廊","image":"images/2296.webp"},{"word":"熟悉","image":"images/2297.webp"},{"word":"和諧","image":"images/2298.webp"},{"word":"音階","image":"images/2299.webp"},{"word":"必須","image":"images/2300.webp"},{"word":"花絮","image":"images/2301.webp"},{"word":"隊伍","image":"images/2302.webp"},{"word":"威力","image":"images/2303.webp"}]},{"lesson":3,"title":"廉頗與藺相如","words":[{"word":"完璧歸趙","image":"images/2304.webp"},{"word":"諸侯","image":"images/2305.webp"},{"word":"挺身而出","image":"images/2306.webp"},{"word":"大官","image":"images/2307.webp"},{"word":"將軍","image":"images/2308.webp"},{"word":"羞辱","image":"images/2309.webp"},{"word":"懦弱","image":"images/2310.webp"},{"word":"羞恥","image":"images/2311.webp"},{"word":"權勢","image":"images/2312.webp"},{"word":"攻打","image":"images/2313.webp"},{"word":"國君","image":"images/2314.webp"},{"word":"坐鎮","image":"images/2315.webp"},{"word":"羞愧","image":"images/2316.webp"},{"word":"荊條","image":"images/2317.webp"},{"word":"肝膽相照","image":"images/2318.webp"}]},{"lesson":4,"title":"來場快樂的桌遊","words":[{"word":"雨後春筍","image":"images/2319.webp"},{"word":"餐廳","image":"images/2320.webp"},{"word":"眾多","image":"images/2321.webp"},{"word":"根據","image":"images/2322.webp"},{"word":"逐漸","image":"images/2323.webp"},{"word":"圍棋","image":"images/2324.webp"},{"word":"撲克牌","image":"images/2325.webp"},{"word":"大富翁","image":"images/2326.webp"},{"word":"單純","image":"images/2327.webp"},{"word":"寓教於樂","image":"images/2328.webp"},{"word":"超過","image":"images/2329.webp"},{"word":"炒熱","image":"images/2330.webp"},{"word":"氣氛","image":"images/2331.webp"},{"word":"年齡","image":"images/2332.webp"},{"word":"技能","image":"images/2333.webp"},{"word":"例如","image":"images/2334.webp"},{"word":"記憶","image":"images/2335.webp"},{"word":"培養","image":"images/2336.webp"},{"word":"患得患失","image":"images/2337.webp"}]},{"lesson":5,"title":"超級英雄","words":[{"word":"英雄","image":"images/2338.webp"},{"word":"神采飛揚","image":"images/2339.webp"},{"word":"媲美","image":"images/2340.webp"},{"word":"搜尋","image":"images/2341.webp"},{"word":"劇情","image":"images/2342.webp"},{"word":"螢幕","image":"images/2343.webp"},{"word":"拯救","image":"images/2344.webp"},{"word":"預告片","image":"images/2345.webp"},{"word":"來龍去脈","image":"images/2346.webp"},{"word":"院線片","image":"images/2347.webp"},{"word":"授權","image":"images/2348.webp"},{"word":"觸犯","image":"images/2349.webp"},{"word":"吔","image":"images/2350.webp"},{"word":"違法","image":"images/2351.webp"},{"word":"公司","image":"images/2352.webp"},{"word":"利潤","image":"images/2353.webp"},{"word":"錯愕","image":"images/2354.webp"},{"word":"創作者","image":"images/2355.webp"}]},{"lesson":6,"title":"世足賽的贏家","words":[{"word":"盃","image":"images/2356.webp"},{"word":"缺席","image":"images/2357.webp"},{"word":"塑料","image":"images/2358.webp"},{"word":"廢棄","image":"images/2359.webp"},{"word":"材質","image":"images/2360.webp"},{"word":"飲料","image":"images/2361.webp"},{"word":"掩埋","image":"images/2362.webp"},{"word":"焚化","image":"images/2363.webp"},{"word":"熔解","image":"images/2364.webp"},{"word":"抽絲","image":"images/2365.webp"},{"word":"紡紗","image":"images/2366.webp"},{"word":"極","image":"images/2367.webp"},{"word":"複雜","image":"images/2368.webp"},{"word":"紡織業","image":"images/2369.webp"},{"word":"耗能","image":"images/2370.webp"},{"word":"至少","image":"images/2371.webp"},{"word":"摩擦","image":"images/2372.webp"},{"word":"屆","image":"images/2373.webp"}]},{"lesson":7,"title":"美景閒情──詩兩首","words":[{"word":"返景","image":"images/2374.webp"},{"word":"寨","image":"images/2375.webp"},{"word":"空曠","image":"images/2376.webp"},{"word":"寂靜","image":"images/2377.webp"},{"word":"茂密","image":"images/2378.webp"},{"word":"鳴","image":"images/2379.webp"},{"word":"澗","image":"images/2380.webp"},{"word":"悠閒","image":"images/2381.webp"},{"word":"似乎","image":"images/2382.webp"},{"word":"溪谷","image":"images/2383.webp"},{"word":"描寫","image":"images/2384.webp"},{"word":"幽靜","image":"images/2385.webp"},{"word":"隱隱","image":"images/2386.webp"},{"word":"面貌","image":"images/2387.webp"},{"word":"漆黑","image":"images/2388.webp"},{"word":"乍現","image":"images/2389.webp"},{"word":"平添","image":"images/2390.webp"}]},{"lesson":8,"title":"葫蘆瓜","words":[{"word":"葫蘆瓜","image":"images/2391.webp"},{"word":"幼苗","image":"images/2392.webp"},{"word":"鄰居","image":"images/2393.webp"},{"word":"藤蔓","image":"images/2394.webp"},{"word":"攀爬","image":"images/2395.webp"},{"word":"莖葉","image":"images/2396.webp"},{"word":"蜜蜂","image":"images/2397.webp"},{"word":"營營","image":"images/2398.webp"},{"word":"翩翩","image":"images/2399.webp"},{"word":"吱吱喳喳","image":"images/2400.webp"},{"word":"灌溉","image":"images/2401.webp"},{"word":"真誠","image":"images/2402.webp"},{"word":"盼望","image":"images/2403.webp"}]},{"lesson":9,"title":"窗邊的鳴聲","words":[{"word":"玻璃","image":"images/2404.webp"},{"word":"推測","image":"images/2405.webp"},{"word":"棲息","image":"images/2406.webp"},{"word":"覓食","image":"images/2407.webp"},{"word":"昆蟲","image":"images/2408.webp"},{"word":"引誘","image":"images/2409.webp"},{"word":"綠繡眼","image":"images/2410.webp"},{"word":"尊重","image":"images/2411.webp"},{"word":"無慮","image":"images/2412.webp"},{"word":"體側","image":"images/2413.webp"},{"word":"褐","image":"images/2414.webp"},{"word":"掀開","image":"images/2415.webp"},{"word":"暑熱","image":"images/2416.webp"},{"word":"花圃","image":"images/2417.webp"},{"word":"細枝亂籬","image":"images/2418.webp"},{"word":"戀戀不捨","image":"images/2419.webp"},{"word":"淋上","image":"images/2420.webp"}]},{"lesson":10,"title":"敏銳觀察","words":[{"word":"敏銳","image":"images/2421.webp"},{"word":"細膩","image":"images/2422.webp"},{"word":"偉格納","image":"images/2423.webp"},{"word":"德國","image":"images/2424.webp"},{"word":"南美洲","image":"images/2425.webp"},{"word":"大西洋","image":"images/2426.webp"},{"word":"拼湊","image":"images/2427.webp"},{"word":"大陸","image":"images/2428.webp"},{"word":"漂移","image":"images/2429.webp"},{"word":"批評","image":"images/2430.webp"},{"word":"服飾","image":"images/2431.webp"},{"word":"髮型","image":"images/2432.webp"},{"word":"念念有詞","image":"images/2433.webp"},{"word":"丈夫","image":"images/2434.webp"},{"word":"銷售","image":"images/2435.webp"},{"word":"希臘","image":"images/2436.webp"}]},{"lesson":11,"title":"你一定會聽見的","words":[{"word":"蒲公英","image":"images/2437.webp"},{"word":"梳","image":"images/2438.webp"},{"word":"蓬","image":"images/2439.webp"},{"word":"砂紙","image":"images/2440.webp"},{"word":"螞蟻","image":"images/2441.webp"},{"word":"楓葉","image":"images/2442.webp"},{"word":"噗","image":"images/2443.webp"},{"word":"炸彈","image":"images/2444.webp"},{"word":"逃散","image":"images/2445.webp"},{"word":"拂","image":"images/2446.webp"},{"word":"狂風","image":"images/2447.webp"},{"word":"掃","image":"images/2448.webp"},{"word":"颱風","image":"images/2449.webp"},{"word":"水溝","image":"images/2450.webp"},{"word":"搖籃","image":"images/2451.webp"},{"word":"聰明","image":"images/2452.webp"},{"word":"選擇","image":"images/2453.webp"},{"word":"脆脆","image":"images/2454.webp"}]},{"lesson":12,"title":"藍色連身裙","words":[{"word":"連身裙","image":"images/2455.webp"},{"word":"和煦","image":"images/2456.webp"},{"word":"閒置","image":"images/2457.webp"},{"word":"又髒又亂","image":"images/2458.webp"},{"word":"嘈雜","image":"images/2459.webp"},{"word":"塵土","image":"images/2460.webp"},{"word":"衣裳","image":"images/2461.webp"},{"word":"笑咪咪","image":"images/2462.webp"},{"word":"手舞足蹈","image":"images/2463.webp"},{"word":"妻子","image":"images/2464.webp"},{"word":"柵欄","image":"images/2465.webp"},{"word":"開闢","image":"images/2466.webp"},{"word":"政府","image":"images/2467.webp"},{"word":"糟","image":"images/2468.webp"},{"word":"眾所皆知","image":"images/2469.webp"},{"word":"奇蹟","image":"images/2470.webp"}]}],"6":[{"lesson":1,"title":"遇見自己","words":[{"word":"漣漪","image":"images/2471.webp"},{"word":"皺巴巴","image":"images/2472.webp"},{"word":"搖晃","image":"images/2473.webp"},{"word":"捉弄","image":"images/2474.webp"},{"word":"真摯","image":"images/2475.webp"},{"word":"蛹","image":"images/2476.webp"},{"word":"翼","image":"images/2477.webp"},{"word":"註定","image":"images/2478.webp"},{"word":"噴泉","image":"images/2479.webp"},{"word":"儲存","image":"images/2480.webp"},{"word":"勉勵","image":"images/2481.webp"},{"word":"邁入","image":"images/2482.webp"},{"word":"詢問","image":"images/2483.webp"},{"word":"迷惘","image":"images/2484.webp"},{"word":"奔赴","image":"images/2485.webp"},{"word":"永恆","image":"images/2486.webp"}]},{"lesson":2,"title":"為什麼大家不理我？","words":[{"word":"眼眶","image":"images/2487.webp"},{"word":"固執","image":"images/2488.webp"},{"word":"辯論","image":"images/2489.webp"},{"word":"雙胞胎","image":"images/2490.webp"},{"word":"郵票","image":"images/2491.webp"},{"word":"暈倒","image":"images/2492.webp"},{"word":"溜","image":"images/2493.webp"},{"word":"慘白","image":"images/2494.webp"},{"word":"憤慨","image":"images/2495.webp"},{"word":"狠狠的","image":"images/2496.webp"},{"word":"擔憂","image":"images/2497.webp"},{"word":"鼻涕","image":"images/2498.webp"},{"word":"寬","image":"images/2499.webp"},{"word":"慰問","image":"images/2500.webp"},{"word":"寂寞","image":"images/2501.webp"}]},{"lesson":3,"title":"孔子說的話","words":[{"word":"杏樹","image":"images/2502.webp"},{"word":"婆娑","image":"images/2503.webp"},{"word":"鏗鏘","image":"images/2504.webp"},{"word":"撫慰","image":"images/2505.webp"},{"word":"杏壇","image":"images/2506.webp"},{"word":"授徒","image":"images/2507.webp"},{"word":"精鍊","image":"images/2508.webp"},{"word":"曰","image":"images/2509.webp"},{"word":"矣","image":"images/2510.webp"},{"word":"舊","image":"images/2511.webp"},{"word":"焉","image":"images/2512.webp"},{"word":"述","image":"images/2513.webp"},{"word":"亦","image":"images/2514.webp"},{"word":"分辨","image":"images/2515.webp"},{"word":"警惕","image":"images/2516.webp"},{"word":"智慧","image":"images/2517.webp"}]},{"lesson":4,"title":"向大自然學習","words":[{"word":"鰭","image":"images/2518.webp"},{"word":"奧妙","image":"images/2519.webp"},{"word":"仿生學","image":"images/2520.webp"},{"word":"從容不迫","image":"images/2521.webp"},{"word":"叮","image":"images/2522.webp"},{"word":"組成","image":"images/2523.webp"},{"word":"鋸齒","image":"images/2524.webp"},{"word":"擴張","image":"images/2525.webp"},{"word":"奈米","image":"images/2526.webp"},{"word":"結構","image":"images/2527.webp"},{"word":"藉","image":"images/2528.webp"},{"word":"巨無霸","image":"images/2529.webp"},{"word":"翹","image":"images/2530.webp"},{"word":"垂直","image":"images/2531.webp"}]},{"lesson":5,"title":"樹的聯想","words":[{"word":"泥濘","image":"images/2532.webp"},{"word":"急躁","image":"images/2533.webp"},{"word":"霎時","image":"images/2534.webp"},{"word":"呈現","image":"images/2535.webp"},{"word":"淘氣","image":"images/2536.webp"},{"word":"樹蔭","image":"images/2537.webp"},{"word":"道賀","image":"images/2538.webp"},{"word":"遮陽","image":"images/2539.webp"},{"word":"踏實","image":"images/2540.webp"},{"word":"穩重","image":"images/2541.webp"},{"word":"依稀","image":"images/2542.webp"},{"word":"衣襟","image":"images/2543.webp"},{"word":"當初","image":"images/2544.webp"},{"word":"杏仁酥","image":"images/2545.webp"},{"word":"栽種","image":"images/2546.webp"},{"word":"駐足","image":"images/2547.webp"},{"word":"庇護","image":"images/2548.webp"}]},{"lesson":6,"title":"善用自嘲，展現幽默","words":[{"word":"自嘲","image":"images/2549.webp"},{"word":"揶揄","image":"images/2550.webp"},{"word":"僵持","image":"images/2551.webp"},{"word":"調侃","image":"images/2552.webp"},{"word":"競選","image":"images/2553.webp"},{"word":"醜","image":"images/2554.webp"},{"word":"哄堂大笑","image":"images/2555.webp"},{"word":"批判","image":"images/2556.webp"},{"word":"倘若","image":"images/2557.webp"},{"word":"嘲諷","image":"images/2558.webp"},{"word":"乞丐","image":"images/2559.webp"},{"word":"不屑","image":"images/2560.webp"},{"word":"貶低","image":"images/2561.webp"},{"word":"拿捏","image":"images/2562.webp"},{"word":"口吻","image":"images/2563.webp"},{"word":"坦然","image":"images/2564.webp"},{"word":"窘境","image":"images/2565.webp"},{"word":"魅力","image":"images/2566.webp"}]},{"lesson":7,"title":"跟著公共藝術去旅行","words":[{"word":"阿姨","image":"images/2567.webp"},{"word":"雕塑","image":"images/2568.webp"},{"word":"拓印","image":"images/2569.webp"},{"word":"蒐集","image":"images/2570.webp"},{"word":"蕨類","image":"images/2571.webp"},{"word":"梅花鹿","image":"images/2572.webp"},{"word":"佇立","image":"images/2573.webp"},{"word":"冷冽","image":"images/2574.webp"},{"word":"光澤","image":"images/2575.webp"},{"word":"花團錦簇","image":"images/2576.webp"},{"word":"眨眨眼","image":"images/2577.webp"},{"word":"不鏽鋼","image":"images/2578.webp"},{"word":"意涵","image":"images/2579.webp"},{"word":"青銅","image":"images/2580.webp"},{"word":"書籍","image":"images/2581.webp"},{"word":"更迭","image":"images/2582.webp"}]},{"lesson":8,"title":"街頭藝術家","words":[{"word":"石墩","image":"images/2583.webp"},{"word":"撇","image":"images/2584.webp"},{"word":"咧開","image":"images/2585.webp"},{"word":"靠攏","image":"images/2586.webp"},{"word":"名副其實","image":"images/2587.webp"},{"word":"不羈","image":"images/2588.webp"},{"word":"小伙子","image":"images/2589.webp"},{"word":"紙鈔","image":"images/2590.webp"},{"word":"錢幣","image":"images/2591.webp"},{"word":"喇叭","image":"images/2592.webp"},{"word":"脹","image":"images/2593.webp"},{"word":"筋","image":"images/2594.webp"},{"word":"儼然","image":"images/2595.webp"},{"word":"按兵不動","image":"images/2596.webp"},{"word":"車廂","image":"images/2597.webp"},{"word":"弦樂","image":"images/2598.webp"},{"word":"規規矩矩","image":"images/2599.webp"},{"word":"稱羨","image":"images/2600.webp"}]},{"lesson":9,"title":"戲臺上的她與他","words":[{"word":"一份","image":"images/2601.webp"},{"word":"丫鬟","image":"images/2602.webp"},{"word":"生涯","image":"images/2603.webp"},{"word":"辛苦","image":"images/2604.webp"},{"word":"劈腿","image":"images/2605.webp"},{"word":"獅子王","image":"images/2606.webp"},{"word":"丑角","image":"images/2607.webp"},{"word":"甘草人物","image":"images/2608.webp"},{"word":"市井小民","image":"images/2609.webp"},{"word":"圖騰","image":"images/2610.webp"},{"word":"元素","image":"images/2611.webp"},{"word":"絢麗","image":"images/2612.webp"},{"word":"經典","image":"images/2613.webp"},{"word":"吊著","image":"images/2614.webp"},{"word":"蘭花指","image":"images/2615.webp"},{"word":"尤其","image":"images/2616.webp"}]},{"lesson":10,"title":"過故人莊","words":[{"word":"莊","image":"images/2617.webp"},{"word":"鄉村","image":"images/2618.webp"},{"word":"暢談","image":"images/2619.webp"},{"word":"雞黍","image":"images/2620.webp"},{"word":"郭","image":"images/2621.webp"},{"word":"斜","image":"images/2622.webp"},{"word":"軒","image":"images/2623.webp"},{"word":"桑","image":"images/2624.webp"},{"word":"菊花","image":"images/2625.webp"},{"word":"晒穀場","image":"images/2626.webp"},{"word":"農曆","image":"images/2627.webp"},{"word":"連綿","image":"images/2628.webp"},{"word":"殷勤","image":"images/2629.webp"},{"word":"樸實","image":"images/2630.webp"},{"word":"訂","image":"images/2631.webp"},{"word":"恬靜","image":"images/2632.webp"}]},{"lesson":11,"title":"來一碗溫暖的羹湯","words":[{"word":"羹","image":"images/2633.webp"},{"word":"勾芡","image":"images/2634.webp"},{"word":"濃稠","image":"images/2635.webp"},{"word":"鍋","image":"images/2636.webp"},{"word":"大街小巷","image":"images/2637.webp"},{"word":"祛寒","image":"images/2638.webp"},{"word":"販","image":"images/2639.webp"},{"word":"醬","image":"images/2640.webp"},{"word":"攪拌","image":"images/2641.webp"},{"word":"狹小","image":"images/2642.webp"},{"word":"蹲","image":"images/2643.webp"},{"word":"縱容","image":"images/2644.webp"},{"word":"裹","image":"images/2645.webp"},{"word":"塞","image":"images/2646.webp"},{"word":"撒嬌","image":"images/2647.webp"}]},{"lesson":12,"title":"存根","words":[{"word":"比擬","image":"images/2648.webp"},{"word":"頭銜","image":"images/2649.webp"},{"word":"自豪","image":"images/2650.webp"},{"word":"碩大","image":"images/2651.webp"},{"word":"割捨","image":"images/2652.webp"},{"word":"嫁","image":"images/2653.webp"},{"word":"竊賊","image":"images/2654.webp"},{"word":"攤","image":"images/2655.webp"},{"word":"憑","image":"images/2656.webp"},{"word":"確鑿","image":"images/2657.webp"},{"word":"傢伙","image":"images/2658.webp"},{"word":"反駁","image":"images/2659.webp"},{"word":"誣告","image":"images/2660.webp"},{"word":"監牢","image":"images/2661.webp"},{"word":"蒂","image":"images/2662.webp"},{"word":"粗","image":"images/2663.webp"},{"word":"絲毫不差","image":"images/2664.webp"},{"word":"幸虧","image":"images/2665.webp"}]}]}}};
+    const SETTINGS_KEY = "se365_word_treasure_settings_v1";
+    const PROGRESS_KEY = "se365_word_treasure_progress_v1";
+    const SELECTION_KEY = "se365_word_treasure_selection_v1";
+    const TARGET_TOTAL = 10;
+    const DEFAULT_SETTINGS = {
+      size: 100,
+      opacity: 82,
+      color: "#ffffff",
+      style: "simple",
+      voiceEnabled: true,
+      voiceRate: 1,
+      bpmfMode: "auto",
+      generalFont: "iansui"
+    };
+    const POSITIONS = [
+      [12, 14], [36, 11], [64, 14], [87, 23], [17, 38],
+      [48, 34], [77, 43], [12, 64], [40, 60], [67, 67],
+      [88, 72], [24, 86], [53, 88], [78, 88]
+    ];
+
+    const elements = {
+      homeView: document.getElementById("home-view"),
+      wordsView: document.getElementById("words-view"),
+      gameView: document.getElementById("game-view"),
+      publisherTabs: document.getElementById("publisher-tabs"),
+      gradeTabs: document.getElementById("grade-tabs"),
+      lessonGrid: document.getElementById("lesson-grid"),
+      wordGrid: document.getElementById("word-grid"),
+      lessonKicker: document.getElementById("lesson-kicker"),
+      lessonTitle: document.getElementById("lesson-title"),
+      lessonProgress: document.getElementById("lesson-progress"),
+      gameBoard: document.getElementById("game-board"),
+      boardLoading: document.getElementById("board-loading"),
+      gameKicker: document.getElementById("game-kicker"),
+      gameHeading: document.getElementById("game-heading"),
+      targetDisplay: document.getElementById("target-display"),
+      scoreValue: document.getElementById("score-value"),
+      foundStat: document.getElementById("found-stat"),
+      timerDisplay: document.getElementById("timer-display"),
+      settingsModal: document.getElementById("settings-modal"),
+      winModal: document.getElementById("win-modal"),
+      winWord: document.getElementById("win-word"),
+      winTime: document.getElementById("win-time"),
+      nextWordButton: document.getElementById("next-word-button"),
+      settingPreview: document.getElementById("setting-preview"),
+      sizeRange: document.getElementById("size-range"),
+      sizeValue: document.getElementById("size-value"),
+      opacityRange: document.getElementById("opacity-range"),
+      opacityValue: document.getElementById("opacity-value"),
+      customColor: document.getElementById("custom-color"),
+      bpmfMode: document.getElementById("bpmf-mode"),
+      generalFont: document.getElementById("general-font"),
+      voiceEnabled: document.getElementById("voice-enabled"),
+      voiceRate: document.getElementById("voice-rate"),
+      voiceRateValue: document.getElementById("voice-rate-value")
+    };
+
+    const state = {
+      publisher: TREASURE_DATA.meta.publishers[0],
+      grade: "1",
+      lessonIndex: 0,
+      wordIndex: 0,
+      found: 0,
+      elapsed: 0,
+      timer: null,
+      settings: loadJson(SETTINGS_KEY, DEFAULT_SETTINGS),
+      progress: new Set(loadJson(PROGRESS_KEY, []))
+    };
+
+    function loadJson(key, fallback) {
+      try {
+        const value = JSON.parse(localStorage.getItem(key));
+        return value === null ? structuredCloneSafe(fallback) : value;
+      } catch {
+        return structuredCloneSafe(fallback);
+      }
+    }
+
+    function structuredCloneSafe(value) {
+      return JSON.parse(JSON.stringify(value));
+    }
+
+    function persistSelection() {
+      localStorage.setItem(SELECTION_KEY, JSON.stringify({
+        publisher: state.publisher,
+        grade: state.grade
+      }));
+    }
+
+    function restoreSelection() {
+      const saved = loadJson(SELECTION_KEY, {});
+      if (TREASURE_DATA.courses[saved.publisher]) {
+        state.publisher = saved.publisher;
+      }
+      if (/^[1-6]$/.test(saved.grade) && TREASURE_DATA.courses[state.publisher][saved.grade]) {
+        state.grade = saved.grade;
+      }
+    }
+
+    function currentLessons() {
+      return TREASURE_DATA.courses[state.publisher][state.grade] || [];
+    }
+
+    function currentLesson() {
+      return currentLessons()[state.lessonIndex];
+    }
+
+    function currentWord() {
+      const lesson = currentLesson();
+      return lesson ? lesson.words[state.wordIndex] : null;
+    }
+
+    function completionKey(wordIndex = state.wordIndex) {
+      const lesson = currentLesson();
+      if (!lesson) return "";
+      return [state.publisher, state.grade, lesson.lesson, wordIndex].join("|");
+    }
+
+    function fitGameBoardToViewport() {
+      if (
+        elements.gameView.classList.contains("hidden") ||
+        !window.matchMedia("(min-width: 861px)").matches
+      ) {
+        elements.gameBoard.style.removeProperty("width");
+        return;
+      }
+
+      window.requestAnimationFrame(() => {
+        const gameMain = elements.gameBoard.closest(".game-main");
+        const appShell = document.querySelector(".app-shell");
+        if (!gameMain || !appShell) return;
+        const mainStyle = window.getComputedStyle(gameMain);
+        const shellStyle = window.getComputedStyle(appShell);
+        const boardTop = elements.gameBoard.getBoundingClientRect().top;
+        const availableHeight =
+          window.innerHeight -
+          boardTop -
+          Number.parseFloat(mainStyle.paddingBottom) -
+          Number.parseFloat(shellStyle.paddingBottom) -
+          6;
+        const availableWidth =
+          gameMain.clientWidth -
+          Number.parseFloat(mainStyle.paddingLeft) -
+          Number.parseFloat(mainStyle.paddingRight);
+        const boardSize = Math.max(300, Math.min(availableHeight, availableWidth));
+        elements.gameBoard.style.width = `${Math.floor(boardSize)}px`;
+      });
+    }
+
+    function showView(viewName) {
+      stopTimer();
+      elements.homeView.classList.toggle("hidden", viewName !== "home");
+      elements.wordsView.classList.toggle("hidden", viewName !== "words");
+      elements.gameView.classList.toggle("hidden", viewName !== "game");
+      window.scrollTo({ top: 0, behavior: viewName === "game" ? "auto" : "smooth" });
+      if (viewName === "game") {
+        fitGameBoardToViewport();
+        window.setTimeout(fitGameBoardToViewport, 120);
+      } else {
+        elements.gameBoard.style.removeProperty("width");
+      }
+    }
+    function renderTabs() {
+      elements.publisherTabs.innerHTML = "";
+      TREASURE_DATA.meta.publishers.forEach((publisher) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "tab-button";
+        button.textContent = publisher;
+        button.classList.toggle("active", publisher === state.publisher);
+        button.setAttribute("aria-pressed", publisher === state.publisher ? "true" : "false");
+        button.addEventListener("click", () => {
+          state.publisher = publisher;
+          persistSelection();
+          renderTabs();
+          renderLessons();
+        });
+        elements.publisherTabs.appendChild(button);
+      });
+
+      elements.gradeTabs.innerHTML = "";
+      for (let grade = 1; grade <= 6; grade += 1) {
+        const gradeKey = String(grade);
+        const count = TREASURE_DATA.meta.gradeCounts[state.publisher][gradeKey];
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "tab-button";
+        button.textContent = `${toChineseNumber(grade)}年級`;
+        button.classList.toggle("active", gradeKey === state.grade);
+        button.disabled = !count || count.lessons === 0;
+        button.setAttribute("aria-pressed", gradeKey === state.grade ? "true" : "false");
+        button.addEventListener("click", () => {
+          state.grade = gradeKey;
+          persistSelection();
+          renderTabs();
+          renderLessons();
+        });
+        elements.gradeTabs.appendChild(button);
+      }
+    }
+
+    function toChineseNumber(number) {
+      return ["零", "一", "二", "三", "四", "五", "六"][number] || String(number);
+    }
+
+    function renderLessons() {
+      const lessons = currentLessons();
+      elements.lessonGrid.innerHTML = "";
+
+      lessons.forEach((lesson, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "lesson-card";
+        const number = document.createElement("span");
+        number.className = "lesson-number-plain";
+        number.textContent = String(lesson.lesson).padStart(2, "0");
+
+        const copy = document.createElement("span");
+        copy.className = "lesson-card-copy";
+        const title = document.createElement("h3");
+        title.textContent = lesson.title || `第 ${lesson.lesson} 課`;
+        const note = document.createElement("p");
+        const finished = lesson.words.filter((_, wordIndex) =>
+          state.progress.has([state.publisher, state.grade, lesson.lesson, wordIndex].join("|"))
+        ).length;
+        const progressPercent = lesson.words.length ? Math.round((finished / lesson.words.length) * 100) : 0;
+        const lessonComplete = lesson.words.length > 0 && finished === lesson.words.length;
+        button.style.setProperty("--lesson-progress", `${progressPercent}%`);
+        button.classList.toggle("complete", lessonComplete);
+        note.textContent = lessonComplete
+          ? "本課已完成"
+          : `${lesson.words.length} 個詞語・進度 ${finished}／${lesson.words.length}`;
+        copy.append(title, note);
+        button.append(number, copy);
+        button.addEventListener("click", () => openLesson(index));
+        elements.lessonGrid.appendChild(button);
+      });
+    }
+
+    function openLesson(index) {
+      state.lessonIndex = index;
+      state.wordIndex = 0;
+      renderWords();
+      showView("words");
+    }
+
+    function renderWords() {
+      const lesson = currentLesson();
+      if (!lesson) {
+        showView("home");
+        return;
+      }
+      elements.lessonKicker.textContent =
+        `${state.publisher}・${toChineseNumber(Number(state.grade))}年級・第 ${lesson.lesson} 課`;
+      elements.lessonTitle.textContent = lesson.title;
+      applySettings();
+      elements.wordGrid.innerHTML = "";
+
+      let finished = 0;
+      lesson.words.forEach((entry, index) => {
+        const done = state.progress.has(completionKey(index));
+        if (done) finished += 1;
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "word-card";
+        button.classList.toggle("done", done);
+
+        const doneBadge = document.createElement("span");
+        doneBadge.className = "done-badge";
+        doneBadge.textContent = "已完成";
+
+        const imageWrap = document.createElement("span");
+        imageWrap.className = "word-image";
+        const image = document.createElement("img");
+        image.src = entry.image;
+        image.alt = `${entry.word}詞語底圖`;
+        image.loading = "lazy";
+        imageWrap.appendChild(image);
+
+        button.setAttribute("aria-label", `開始尋找：${entry.word}`);
+        const overlay = document.createElement("span");
+        overlay.className = "word-overlay";
+        const word = document.createElement("strong");
+        word.textContent = `找：${entry.word}`;
+        const startLabel = document.createElement("span");
+        startLabel.textContent = "點擊開始";
+        overlay.append(word, startLabel);
+        imageWrap.appendChild(overlay);
+        button.append(doneBadge, imageWrap);
+        button.addEventListener("click", () => startGame(index));
+        elements.wordGrid.appendChild(button);
+      });
+      const lessonComplete = lesson.words.length > 0 && finished === lesson.words.length;
+      elements.lessonProgress.textContent = lessonComplete
+        ? "本課已完成"
+        : `本課進度 ${finished}／${lesson.words.length}`;
+      elements.lessonProgress.classList.toggle("complete", lessonComplete);
+    }
+
+    function startGame(wordIndex) {
+      state.wordIndex = wordIndex;
+      state.found = 0;
+      state.elapsed = 0;
+      const lesson = currentLesson();
+      const entry = currentWord();
+      if (!lesson || !entry) return;
+
+      elements.gameKicker.textContent =
+        `${state.publisher}・${toChineseNumber(Number(state.grade))}年級・第 ${lesson.lesson} 課`;
+      elements.gameHeading.textContent = lesson.title;
+      elements.targetDisplay.textContent = entry.word;
+      elements.scoreValue.textContent = "0";
+      elements.foundStat.textContent = "0 個";
+      elements.timerDisplay.textContent = "00:00";
+      elements.gameBoard.style.backgroundImage = "none";
+      elements.boardLoading.classList.remove("hidden");
+      showView("game");
+      applySettings();
+
+      const image = new Image();
+      image.onload = () => {
+        elements.gameBoard.style.backgroundImage = `url("${entry.image}")`;
+        elements.boardLoading.classList.add("hidden");
+      };
+      image.onerror = () => {
+        elements.boardLoading.textContent = "找不到底圖，請確認圖庫資料夾位置。";
+      };
+      image.src = entry.image;
+
+      createTargets();
+      startTimer();
+    }
+
+    function shuffle(values) {
+      const output = [...values];
+      for (let index = output.length - 1; index > 0; index -= 1) {
+        const swapIndex = Math.floor(Math.random() * (index + 1));
+        [output[index], output[swapIndex]] = [output[swapIndex], output[index]];
+      }
+      return output;
+    }
+
+    function createTargets() {
+      elements.gameBoard.querySelectorAll(".word-target").forEach((target) => target.remove());
+      state.found = 0;
+      elements.scoreValue.textContent = "0";
+      elements.foundStat.textContent = "0 個";
+      const entry = currentWord();
+      if (!entry) return;
+
+      const positions = shuffle(POSITIONS).slice(0, TARGET_TOTAL);
+      positions.forEach(([baseX, baseY]) => {
+        const target = document.createElement("button");
+        target.type = "button";
+        target.className = "word-target";
+        target.textContent = entry.word;
+        target.setAttribute("aria-label", `找到詞語：${entry.word}`);
+        target.style.left = `${Math.max(7, Math.min(93, baseX + (Math.random() - 0.5) * 4))}%`;
+        target.style.top = `${Math.max(7, Math.min(93, baseY + (Math.random() - 0.5) * 4))}%`;
+        target.style.setProperty("--rotation", `${(Math.random() - 0.5) * 50}deg`);
+        target.style.setProperty("--random-scale", String(0.84 + Math.random() * 0.28));
+        target.addEventListener("click", () => findTarget(target));
+        elements.gameBoard.appendChild(target);
+      });
+    }
+
+    function findTarget(target) {
+      if (target.classList.contains("found")) return;
+      target.classList.add("found");
+      state.found += 1;
+      elements.scoreValue.textContent = String(state.found);
+      elements.foundStat.textContent = `${state.found} 個`;
+      if (state.settings.voiceEnabled) {
+        speak(currentWord().word);
+      }
+      if (state.found >= TARGET_TOTAL) {
+        finishGame();
+      }
+    }
+
+    function speak(text) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = "zh-TW";
+      utterance.rate = Number(state.settings.voiceRate) || 1;
+      const voices = window.speechSynthesis.getVoices();
+      const chineseVoice = voices.find((voice) => /^zh[-_]/i.test(voice.lang));
+      if (chineseVoice) utterance.voice = chineseVoice;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function startTimer() {
+      stopTimer();
+      state.timer = window.setInterval(() => {
+        state.elapsed += 1;
+        elements.timerDisplay.textContent = formatTime(state.elapsed);
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (state.timer !== null) {
+        window.clearInterval(state.timer);
+        state.timer = null;
+      }
+    }
+
+    function formatTime(totalSeconds) {
+      const minutes = Math.floor(totalSeconds / 60).toString().padStart(2, "0");
+      const seconds = (totalSeconds % 60).toString().padStart(2, "0");
+      return `${minutes}:${seconds}`;
+    }
+
+    function finishGame() {
+      stopTimer();
+      state.progress.add(completionKey());
+      localStorage.setItem(PROGRESS_KEY, JSON.stringify([...state.progress]));
+      const completedCard = elements.wordGrid.children[state.wordIndex];
+      if (completedCard) completedCard.classList.add("done");
+      elements.winWord.textContent = currentWord().word;
+      elements.winTime.textContent = formatTime(state.elapsed);
+      const isLastWord = state.wordIndex >= currentLesson().words.length - 1;
+      elements.nextWordButton.textContent = isLastWord ? "回到本課詞語" : "下一個詞語";
+      window.setTimeout(() => {
+        elements.winModal.classList.remove("hidden");
+        playWinSound();
+      }, 480);
+    }
+
+    function playWinSound() {
+      try {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        const context = new AudioContext();
+        const start = context.currentTime;
+        [523, 659, 784].forEach((frequency, index) => {
+          const oscillator = context.createOscillator();
+          const gain = context.createGain();
+          oscillator.frequency.value = frequency;
+          gain.gain.setValueAtTime(0.0001, start + index * 0.11);
+          gain.gain.exponentialRampToValueAtTime(0.14, start + index * 0.11 + 0.025);
+          gain.gain.exponentialRampToValueAtTime(0.0001, start + index * 0.11 + 0.38);
+          oscillator.connect(gain);
+          gain.connect(context.destination);
+          oscillator.start(start + index * 0.11);
+          oscillator.stop(start + index * 0.11 + 0.4);
+        });
+      } catch {
+        // 音效無法播放時，不影響遊戲。
+      }
+    }
+
+    function openSettings() {
+      syncSettingsControls();
+      elements.settingsModal.classList.remove("hidden");
+      document.getElementById("close-settings").focus();
+    }
+
+    function closeSettings() {
+      elements.settingsModal.classList.add("hidden");
+    }
+
+    function syncSettingsControls() {
+      const settings = state.settings;
+      elements.sizeRange.value = String(settings.size);
+      elements.opacityRange.value = String(settings.opacity);
+      elements.customColor.value = settings.color;
+      elements.bpmfMode.value = settings.bpmfMode || "auto";
+      elements.generalFont.value = settings.generalFont || "iansui";
+      elements.voiceEnabled.checked = Boolean(settings.voiceEnabled);
+      elements.voiceRate.value = String(settings.voiceRate);
+      const styleInput = document.querySelector(`input[name="text-style"][value="${settings.style}"]`);
+      if (styleInput) styleInput.checked = true;
+      updateSettingLabels();
+      updateColorButtons();
+      applySettings();
+    }
+
+    function readSettingsControls() {
+      const style = document.querySelector('input[name="text-style"]:checked')?.value || "outline";
+      state.settings = {
+        size: Number(elements.sizeRange.value),
+        opacity: Number(elements.opacityRange.value),
+        color: elements.customColor.value,
+        style,
+        bpmfMode: elements.bpmfMode.value,
+        generalFont: elements.generalFont.value,
+        voiceEnabled: elements.voiceEnabled.checked,
+        voiceRate: Number(elements.voiceRate.value)
+      };
+      updateSettingLabels();
+      updateColorButtons();
+      applySettings();
+    }
+
+    function updateSettingLabels() {
+      elements.sizeValue.textContent = `${state.settings.size}％`;
+      elements.opacityValue.textContent = `${state.settings.opacity}％`;
+      elements.voiceRateValue.textContent = `${Number(state.settings.voiceRate).toFixed(1)} 倍`;
+    }
+
+    function updateColorButtons() {
+      document.querySelectorAll(".color-choice").forEach((button) => {
+        button.classList.toggle(
+          "selected",
+          button.dataset.color.toLowerCase() === state.settings.color.toLowerCase()
+        );
+      });
+    }
+
+    function applySettings() {
+      const root = document.documentElement;
+      const sizeRatio = Number(state.settings.size) / 100;
+      root.style.setProperty("--target-size", `${1.35 * sizeRatio}rem`);
+      root.style.setProperty("--preview-size", `${1.4 * sizeRatio}rem`);
+      root.style.setProperty("--target-opacity", String(Number(state.settings.opacity) / 100));
+      root.style.setProperty("--target-color", state.settings.color);
+      const generalFont = state.settings.generalFont || "iansui";
+      const generalFontFamily = generalFont === "edukai"
+        ? '"Treasure EduKai", "DFKai-SB", "BiauKai", serif'
+        : '"Treasure Iansui", "DFKai-SB", "BiauKai", serif';
+      root.style.setProperty("--general-font", generalFontFamily);
+      const isLowGrade = state.grade === "1" || state.grade === "2";
+      const bpmfMode = state.settings.bpmfMode || "auto";
+      const useBpmfFont = bpmfMode === "auto" ? isLowGrade : bpmfMode !== "none";
+      const lowGradeFontFamily = bpmfMode === "zihi"
+        ? '"Treasure Zihi Bpmf"'
+        : '"Treasure Iansui Bpmf"';
+      root.style.setProperty("--low-grade-font", lowGradeFontFamily);
+      document.body.classList.toggle("bpmf-font-active", useBpmfFont);
+      elements.settingPreview.classList.toggle("bpmf-font-active", useBpmfFont);
+      const effectiveStyle = useBpmfFont ? "simple" : state.settings.style;
+      elements.gameBoard.classList.toggle("text-simple", effectiveStyle === "simple");
+      elements.settingPreview.classList.toggle("text-simple", effectiveStyle === "simple");
+    }
+
+    function saveSettings() {
+      readSettingsControls();
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(state.settings));
+      closeSettings();
+    }
+
+    function resetSettings() {
+      state.settings = structuredCloneSafe(DEFAULT_SETTINGS);
+      syncSettingsControls();
+    }
+
+    function resetLessonProgress() {
+      const lesson = currentLesson();
+      if (!lesson) return;
+
+      const lessonPrefix = [state.publisher, state.grade, lesson.lesson].join("|") + "|";
+      const lessonKeys = [...state.progress].filter((key) => key.startsWith(lessonPrefix));
+      if (lessonKeys.length === 0) {
+        window.alert("本課目前沒有完成進度可重設。");
+        return;
+      }
+
+      const confirmed = window.confirm(
+        `確定要清除「第 ${lesson.lesson} 課　${lesson.title}」的 ${lessonKeys.length} 個完成紀錄嗎？\n\n其他課次與顯示設定都會保留。`
+      );
+      if (!confirmed) return;
+
+      lessonKeys.forEach((key) => state.progress.delete(key));
+      localStorage.setItem(PROGRESS_KEY, JSON.stringify([...state.progress]));
+      renderLessons();
+      renderWords();
+      window.alert("本課完成進度已重設。");
+    }
+
+    function goHome() {
+      elements.winModal.classList.add("hidden");
+      closeSettings();
+      renderTabs();
+      renderLessons();
+      showView("home");
+    }
+
+    function backToWords() {
+      elements.winModal.classList.add("hidden");
+      renderWords();
+      showView("words");
+    }
+
+    function bindEvents() {
+      document.getElementById("home-button").addEventListener("click", goHome);
+      document.getElementById("settings-button").addEventListener("click", openSettings);
+      document.getElementById("close-settings").addEventListener("click", closeSettings);
+      document.getElementById("save-settings").addEventListener("click", saveSettings);
+      document.getElementById("reset-settings").addEventListener("click", resetSettings);
+      document.getElementById("reset-lesson-progress").addEventListener("click", resetLessonProgress);
+      document.getElementById("back-to-lessons").addEventListener("click", goHome);
+      document.getElementById("back-to-words").addEventListener("click", backToWords);
+      document.getElementById("shuffle-button").addEventListener("click", () => {
+        createTargets();
+        state.elapsed = 0;
+        elements.timerDisplay.textContent = "00:00";
+        startTimer();
+      });
+      document.getElementById("win-back-button").addEventListener("click", backToWords);
+      elements.nextWordButton.addEventListener("click", () => {
+        elements.winModal.classList.add("hidden");
+        if (state.wordIndex < currentLesson().words.length - 1) {
+          startGame(state.wordIndex + 1);
+        } else {
+          backToWords();
+        }
+      });
+
+      [elements.sizeRange, elements.opacityRange, elements.voiceRate, elements.voiceEnabled, elements.bpmfMode, elements.generalFont]
+        .forEach((control) => control.addEventListener("input", readSettingsControls));
+      document.querySelectorAll('input[name="text-style"]').forEach((control) => {
+        control.addEventListener("change", readSettingsControls);
+      });
+      document.querySelectorAll(".color-choice").forEach((button) => {
+        button.addEventListener("click", () => {
+          elements.customColor.value = button.dataset.color;
+          readSettingsControls();
+        });
+      });
+      elements.customColor.addEventListener("input", readSettingsControls);
+      elements.settingsModal.addEventListener("click", (event) => {
+        if (event.target === elements.settingsModal) closeSettings();
+      });
+      window.addEventListener("resize", fitGameBoardToViewport);
+      window.visualViewport?.addEventListener("resize", fitGameBoardToViewport);
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+          if (!elements.settingsModal.classList.contains("hidden")) {
+            closeSettings();
+          } else if (!elements.winModal.classList.contains("hidden")) {
+            backToWords();
+          }
+        }
+      });
+    }
+
+    function init() {
+      restoreSelection();
+      state.settings = { ...DEFAULT_SETTINGS, ...state.settings };
+      applySettings();
+      bindEvents();
+      renderTabs();
+      renderLessons();
+    }
+
+    init();
+  </script>
+</body>
+</html>
